@@ -1,0 +1,13 @@
+[PRIME-F] dataset=ReplogleK562 seed=0 h5ad=/workspace/systema/data/replogle_k562/reploglek562_0.h5ad
+  [扩展基因空间] +675 个非 HVG 扰动基因
+  cells=162246 genes=5675 conds=1088
+  train/val/test 条件: 734/82/272
+  边数: coexpr=856 ppi=795812 go_terms=4000
+  有单基因训练数据的基因: 733
+  参数量: 1,099,590
+  训练样本: 113841
+Epoch  1: loss=0.2943 val_corr=0.3478 (978s)
+Epoch  2: loss=0.2932 val_corr=0.3500 (988s)
+Epoch  3: loss=0.2931 val_corr=0.3498 (982s)
+Epoch  4: loss=0.2931 val_corr=0.3518 (984s)
+Epoch  5: loss=0.2931 val_corr=0.3512 (988s)
