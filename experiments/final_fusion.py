@@ -91,10 +91,22 @@ def main():
         print(f'固定权重 {w}: 2-gene all={a:.4f}  0-seen={z:.4f}')
     else:
         steps = np.arange(0, 1 + 1e-9, args.step)
-        if len(tags) == 3:
-            grid = [(a, b, round(1 - a - b, 3)) for a in steps for b in steps if 1 - a - b >= -1e-9]
-        else:
-            raise SystemExit('网格搜索目前仅支持 3 个预测器, 请用 --fixed')
+        grid = []
+        n = len(tags)
+
+        def rec(prefix, remaining):
+            if len(prefix) == n - 1:
+                last = round(1 - sum(prefix), 3)
+                if last >= -1e-9:
+                    grid.append(tuple(prefix) + (max(last, 0.0),))
+                return
+            for v in steps:
+                if sum(prefix) + v <= 1 + 1e-9:
+                    rec(prefix + [round(v, 3)], remaining - 1)
+
+        if n > 4:
+            raise SystemExit('网格搜索最多支持 4 个预测器, 请用 --fixed')
+        rec([], n)
         print(f'权重网格: {len(grid)} 组, 留一 seed 交叉验证（目标 = 0.5·2gene + 0.5·0-seen）')
         best_w, best_s = None, -9
         for w in grid:

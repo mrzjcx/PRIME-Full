@@ -153,6 +153,9 @@ def main():
                     help='v22: 对有测量基因的额外屏蔽概率')
     ap.add_argument('--retrieval', type=int, default=0,
                     help='v23: 检索式响应迁移（注意力聚合已测单基因响应）')
+    ap.add_argument('--ret-prior-k', type=int, default=0,
+                    help='v32: 检索注意力叠加 STRING+GO top-k 相似度先验')
+    ap.add_argument('--ret-prior-w', type=float, default=1.0)
     ap.add_argument('--ppi-cutoff', type=int, default=DEFAULTS['ppi_score_cutoff'])
     ap.add_argument('--coexpr-threshold', type=float, default=DEFAULTS['coexpr_threshold'])
     ap.add_argument('--coexpr-k', type=int, default=DEFAULTS['coexpr_k'])
@@ -240,11 +243,37 @@ def main():
         prior_dim=(go_membership.shape[1] if args.resp_profile and go_membership is not None else 0),
         mask_train=bool(args.mask_train), mask_unmeasured=bool(args.mask_unmeasured),
         mask_p=args.mask_p, retrieval=bool(args.retrieval),
+        ret_prior_k=args.ret_prior_k, ret_prior_w=args.ret_prior_w,
     )
     if args.retrieval:
         # 检索库: 训练集实测单基因响应（未测为 0）
         bank = np.nan_to_num(delta, nan=0.0).astype(np.float32)
         model.set_delta_bank(bank, has_single)
+    if args.retrieval and args.ret_prior_k > 0:
+        # v32: STRING+GO 相似度 top-k 作为注意力先验
+        from prime.graph.build import build_topk_ppi_graph
+        K = args.ret_prior_k
+        sw = {}
+        for s_, d_, w_ in zip(ppi_ei[0].tolist(), ppi_ei[1].tolist(), ppi_ew.tolist()):
+            sw.setdefault(s_, {})[d_] = sw.setdefault(s_, {}).get(d_, 0.0) + 0.35 * w_
+        if go_membership is not None:
+            memf = go_membership.float()
+            inter = memf @ memf.t(); rs = memf.sum(1, keepdim=True)
+            union = rs + rs.t() - inter
+            sim = torch.where(union > 0, inter / union.clamp(min=1e-9), torch.zeros_like(inter))
+            for i in range(sim.shape[0]):
+                top = torch.topk(sim[i], K)
+                for v, s__ in zip(top.indices.tolist(), top.values.tolist()):
+                    if s__ > 0.02:
+                        sw.setdefault(i, {})[v] = sw.setdefault(i, {}).get(v, 0.0) + 0.65 * s__
+        idx = np.zeros((ds.n_genes, K), dtype=np.int64)
+        wts = np.zeros((ds.n_genes, K), dtype=np.float32)
+        for i in range(ds.n_genes):
+            lst = sorted(sw.get(i, {}).items(), key=lambda x: -x[1])[:K]
+            for j, (v, w_) in enumerate(lst):
+                idx[i, j] = v; wts[i, j] = np.log1p(w_)
+        model.set_ret_prior(idx, wts)
+        print(f'检索先验: top-{K}, 平均有效邻居 {(wts > 0).sum(1).mean():.1f}')
     if args.resp_head and topk is not None:
         # 响应对齐监督目标（去模板的扰动特异分量，参考 bioRxiv 2026.07.24 分解框架）:
         # tgt_g = (δ_g − template) / max|·|，template = pert_mean − ctrl_mean

@@ -54,7 +54,7 @@ class PRIMEF(nn.Module):
                  resp_profile=False, prior_profile=None, prior_dim=0,
                  diff_nores=False,
                  mask_train=False, mask_unmeasured=False, mask_p=0.3,
-                 retrieval=False, ret_prior_w=0.0):
+                 retrieval=False, ret_prior_w=0.0, ret_prior_k=0):
         super().__init__()
         self.num_genes = num_genes
         self.num_output = num_output if num_output is not None else num_genes
@@ -155,6 +155,10 @@ class PRIMEF(nn.Module):
             self.ret_q = nn.Linear(hidden, hidden)
             self.ret_k = nn.Linear(hidden, hidden)
             self.ret_logit_scale = nn.Parameter(torch.tensor(1.0))
+            # v32: 图先验偏置（STRING+GO 相似度作为注意力 logits 的先验）
+            self.use_ret_prior = ret_prior_k > 0
+            if self.use_ret_prior:
+                self.ret_prior_scale = nn.Parameter(torch.tensor(float(ret_prior_w or 1.0)))
 
         # 掩码 α 注意力
         self.alpha_net = nn.Sequential(
@@ -271,6 +275,11 @@ class PRIMEF(nn.Module):
         self.register_buffer('aux_valid',
                              torch.as_tensor(aux_valid, dtype=torch.bool))
 
+    # ── 检索先验（STRING+GO top-k 相似度）──────────────────────────
+    def set_ret_prior(self, prior_idx, prior_w):
+        self.register_buffer('prior_idx', torch.as_tensor(prior_idx, dtype=torch.long))
+        self.register_buffer('prior_w', torch.as_tensor(prior_w, dtype=torch.float32))
+
     # ── 检索库: 已测单基因响应 ──────────────────────────────────────
     def set_delta_bank(self, delta_bank, bank_valid):
         """delta_bank: [N,No] 已测单基因响应(未测为0); bank_valid: [N] bool"""
@@ -296,6 +305,10 @@ class PRIMEF(nn.Module):
             q = self.ret_q(h)
             k = self.ret_k(h)
             logits = (q @ k.t()) * self.ret_logit_scale / (Hd ** 0.5)
+            if getattr(self, 'use_ret_prior', False) and hasattr(self, 'prior_idx'):
+                logits = logits.scatter_add(
+                    1, self.prior_idx,
+                    self.prior_w * torch.clamp(self.ret_prior_scale, min=0.0))
             logits = logits.masked_fill(~self.bank_valid.unsqueeze(0), -1e9)
             attn = torch.softmax(logits, dim=-1)          # [N,N]
             delta_hat = attn @ self.delta_bank            # [N,No]
