@@ -356,22 +356,25 @@ python3 -m prime.train --dataset norman2019 --seed 0 --method smoke --epochs 1 \
 | 缓存恢复 | `graphs/` 16 个缓存文件、`checkpoints/` 58 个 `.pt` 均已就位 ✅ |
 | 自检结果 | `check_split_parity.py` 3/3 seed 完全一致；全部模块导入 OK；CUDA 可用 ✅ |
 
-### 13.2 Git 仓库（PRIME-Full）
-- 仓库路径: `/workspace/code-dsh/PRIME-full/`（`git init` 于 2026-09-10，分支 `main`）
+### 13.2 Git 仓库（PRIME-Full）—— 已推送到 GitHub ✅
+- 仓库路径: `/workspace/code-dsh/PRIME-full/`（分支 `main`）
 - 身份: `user.name=mrzjcx`、`user.email=mrzjcx@email.com`（仓库级配置）
-- 远程: `origin = git@github.com:mrzjcx/PRIME-Full.git`（私有仓库）
-- SSH key: `~/.ssh/id_ed25519`（ed25519，无口令），公钥内容：
-  `ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIE3xnlgBhGgsWeVolgu8rFUyT2g4re7L9ViKuHqX7GPL mrzjcx@email.com`
-  （**需手动添加到 GitHub → Settings → SSH keys**，添加前 `git push` 会报 Permission denied）
-- 首次提交: `54e996b`（213 文件，含 `results/` 全部 CSV）
-- `.gitignore` 排除: `checkpoints/`、`graphs/`、`*.pt`、`ref-code/`（第三方克隆）、`__pycache__/`
+- 远程: `origin = git@github.com:mrzjcx/PRIME-Full.git`（私有仓库，SSH 已验证: `Hi mrzjcx!`）
+- SSH key: `~/.ssh/id_ed25519`（ed25519，无口令），公钥已手动添加到 GitHub
+- 首次提交: `03e94d2`（**72 文件**），已 `git push -u origin main`，远程 HEAD 与本地一致
+- **CSV 不入库（重要决策）**: `*.csv` 已加入 `.gitignore`。原因: `results/` 下 141 个 CSV
+  （post-pred/post-gt 预测矩阵 + 评估表）合计 **786 MB**，入库会使 `.git` 从 34 MB 膨胀到 312 MB。
+  CSV **保留在本地磁盘**且 202 服务器已有完整备份（§12）；重新生成/复算方式见 `scripts/eval_systema.sh`。
+  若日后需要小的汇总表（`results/systema_eval_*.csv`，仅几百 KB）入库，把 `.gitignore` 的 `*.csv`
+  改为 `results/*_post-*.csv` 即可。
+- `.gitignore` 排除: `checkpoints/`、`graphs/`、`*.pt`、`*.csv`、`ref-code/`（第三方克隆）、`__pycache__/`
 - 注意: 仓库目录属主为 `ubuntu` 而容器内以 root 运行 → 已配置
   `git config --global --add safe.directory '*'` 规避 dubious ownership 报错
 - 常用命令:
   ```bash
   cd /workspace/code-dsh/PRIME-full
   git status                # 查看改动
-  git add -A && git commit -m "说明"   # 提交（CSV 结果建议随实验一并提交）
-  git push origin main      # 推送（需先添加 SSH 公钥）
+  git add -A && git commit -m "说明"
+  git push                  # 已设 upstream, 直接 push 即可
   ```
 
