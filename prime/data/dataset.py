@@ -83,16 +83,23 @@ class PertDataset:
         ctrl_mean = self.ctrl_mean(split_name)
         delta = np.full((self.n_genes, self.n_hvg), np.nan, dtype=np.float32)
         valid = np.zeros(self.n_genes, dtype=bool)
+        # 同一基因可能有多个单基因条件（如 'X+ctrl' 与 'ctrl+X'）→ 细胞数加权平均
+        acc = np.zeros((self.n_genes, self.n_hvg), dtype=np.float64)
+        wsum = np.zeros(self.n_genes, dtype=np.float64)
         for cond in np.unique(self.conditions[m & ~self.control]):
             gs = self._parse(cond)
             if len(gs) != 1:
                 continue
             g = gs[0]
             cm = m & (self.conditions == cond)
-            if cm.sum() < min_cells:
+            n_cells = int(cm.sum())
+            if n_cells < min_cells:
                 continue
-            delta[g] = self.adata.X[cm].mean(axis=0) - ctrl_mean
+            acc[g] += (self.adata.X[cm].mean(axis=0) - ctrl_mean) * n_cells
+            wsum[g] += n_cells
             valid[g] = True
+        with np.errstate(invalid='ignore', divide='ignore'):
+            delta[valid] = (acc[valid] / wsum[valid, None]).astype(np.float32)
         rng = np.random.RandomState(rng_seed)
         topk = np.zeros((self.n_genes, k_sparse), dtype=np.int64)
         for g in range(self.n_genes):

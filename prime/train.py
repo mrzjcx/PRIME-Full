@@ -145,6 +145,14 @@ def main():
                     help='扩散图 = PPI 全图 ∪ GO-Jaccard top-k 图（1=开启）')
     ap.add_argument('--diff-nores', type=int, default=0,
                     help='扰动扩散无残差（纯邻居聚合, GEARS 式传递）')
+    ap.add_argument('--mask-train', type=int, default=0,
+                    help='v22: 训练时屏蔽扰动基因自身嵌入（强制走先验路径）')
+    ap.add_argument('--mask-unmeasured', type=int, default=0,
+                    help='v22: 推理时屏蔽"无单基因测量"基因的嵌入')
+    ap.add_argument('--mask-p', type=float, default=0.3,
+                    help='v22: 对有测量基因的额外屏蔽概率')
+    ap.add_argument('--retrieval', type=int, default=0,
+                    help='v23: 检索式响应迁移（注意力聚合已测单基因响应）')
     ap.add_argument('--ppi-cutoff', type=int, default=DEFAULTS['ppi_score_cutoff'])
     ap.add_argument('--coexpr-threshold', type=float, default=DEFAULTS['coexpr_threshold'])
     ap.add_argument('--coexpr-k', type=int, default=DEFAULTS['coexpr_k'])
@@ -230,7 +238,13 @@ def main():
         resp_profile=bool(args.resp_profile),
         prior_profile=(go_membership if args.resp_profile else None),
         prior_dim=(go_membership.shape[1] if args.resp_profile and go_membership is not None else 0),
+        mask_train=bool(args.mask_train), mask_unmeasured=bool(args.mask_unmeasured),
+        mask_p=args.mask_p, retrieval=bool(args.retrieval),
     )
+    if args.retrieval:
+        # 检索库: 训练集实测单基因响应（未测为 0）
+        bank = np.nan_to_num(delta, nan=0.0).astype(np.float32)
+        model.set_delta_bank(bank, has_single)
     if args.resp_head and topk is not None:
         # 响应对齐监督目标（去模板的扰动特异分量，参考 bioRxiv 2026.07.24 分解框架）:
         # tgt_g = (δ_g − template) / max|·|，template = pert_mean − ctrl_mean
@@ -288,7 +302,17 @@ def main():
             total, nb = 0.0, 0
             for s in range(0, X_tr.shape[0], args.batch):
                 idx = perm[s:s + args.batch]
-                pred = model(X_tr[idx], G_tr[idx], M_tr[idx])
+                mask_ids = None
+                if args.mask_train:
+                    gb = G_tr[idx]
+                    gset = torch.unique(gb[gb >= 0])
+                    hs = torch.as_tensor(has_single, device=dev)[gset]
+                    mask_ids = gset[~hs]                       # 未测量基因一律屏蔽
+                    measured = gset[hs]
+                    if len(measured):
+                        keep = torch.rand(len(measured), device=dev) < args.mask_p
+                        mask_ids = torch.cat([mask_ids, measured[keep]])
+                pred = model(X_tr[idx], G_tr[idx], M_tr[idx], mask_ids=mask_ids)
                 loss = F.mse_loss(pred, Y_tr[idx])
                 if model._aux is not None:
                     loss = loss + args.aux_weight * model._aux

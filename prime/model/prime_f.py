@@ -52,7 +52,9 @@ class PRIMEF(nn.Module):
                  diff_ei=None, diff_ew=None,
                  resp_head=False, resp_aux_weight=0.02,
                  resp_profile=False, prior_profile=None, prior_dim=0,
-                 diff_nores=False):
+                 diff_nores=False,
+                 mask_train=False, mask_unmeasured=False, mask_p=0.3,
+                 retrieval=False, ret_prior_w=0.0):
         super().__init__()
         self.num_genes = num_genes
         self.num_output = num_output if num_output is not None else num_genes
@@ -67,6 +69,9 @@ class PRIMEF(nn.Module):
         self.resp_aux_weight = resp_aux_weight
         self.resp_profile = resp_profile
         self.diff_nores = diff_nores
+        self.mask_train = mask_train          # 训练时屏蔽扰动基因自身嵌入
+        self.mask_unmeasured = mask_unmeasured  # 推理时屏蔽"无单基因测量"基因的嵌入
+        self.retrieval = retrieval            # 检索式响应迁移
         if resp_profile:
             self.register_buffer('prior_profile',
                                  torch.as_tensor(prior_profile, dtype=torch.float32))
@@ -141,13 +146,23 @@ class PRIMEF(nn.Module):
         self.pert_go_layer2 = SGConv(hidden, hidden, 1, add_self_loops=False)
         self.fuse = MLP([3 * hidden, hidden, hidden], last_layer_act='ReLU')
 
+        # v22: 掩码基因嵌入（用可学习 [MASK] 向量替代未测量基因的 token）
+        if mask_train or mask_unmeasured:
+            self.mask_emb = nn.Parameter(torch.randn(hidden) * 0.02)
+
+        # v23: 检索式响应迁移 —— δ̂_g = Σ_v a(g,v)·Δ_v（Δ 为已测单基因响应）
+        if retrieval:
+            self.ret_q = nn.Linear(hidden, hidden)
+            self.ret_k = nn.Linear(hidden, hidden)
+            self.ret_logit_scale = nn.Parameter(torch.tensor(1.0))
+
         # 掩码 α 注意力
         self.alpha_net = nn.Sequential(
             nn.Linear(3 * hidden, hidden), nn.ReLU(),
             nn.Linear(hidden, 1), nn.Sigmoid())
 
         # 解码器 (FiLM 风格，可选逐基因 scale/bias)
-        film_in = 3 * hidden + (1 if resp_head else 0)
+        film_in = 3 * hidden + (1 if resp_head else 0) + (1 if retrieval else 0)
         self.film = MLP([film_in, 2 * hidden, hidden, 1],
                         last_layer_act='linear')
         self.per_gene_decode = per_gene_decode
@@ -184,10 +199,14 @@ class PRIMEF(nn.Module):
                                                  dtype=torch.bool))
 
     # ── 基因嵌入（一次计算，跨样本共享）────────────────────────────
-    def _gene_embeddings(self):
+    def _gene_embeddings(self, mask_ids=None):
         N, H = self.num_genes, self.hidden
         ids = torch.arange(N, device=self.gene_emb.weight.device)
-        e = self.bn_emb(self.gene_emb(ids))
+        e = self.gene_emb(ids)
+        if mask_ids is not None and len(mask_ids) > 0:
+            e = e.clone()
+            e[mask_ids.to(e.device)] = self.mask_emb   # 用 [MASK] 替代未测量基因的 token
+        e = self.bn_emb(e)
         e = torch.relu(e)
 
         h = e
@@ -252,14 +271,35 @@ class PRIMEF(nn.Module):
         self.register_buffer('aux_valid',
                              torch.as_tensor(aux_valid, dtype=torch.bool))
 
+    # ── 检索库: 已测单基因响应 ──────────────────────────────────────
+    def set_delta_bank(self, delta_bank, bank_valid):
+        """delta_bank: [N,No] 已测单基因响应(未测为0); bank_valid: [N] bool"""
+        self.register_buffer('delta_bank',
+                             torch.as_tensor(delta_bank, dtype=torch.float32))
+        self.register_buffer('bank_valid',
+                             torch.as_tensor(bank_valid, dtype=torch.bool))
+
     # ── 前向 ────────────────────────────────────────────────────────
-    def forward(self, x, gids, mask):
+    def forward(self, x, gids, mask, mask_ids=None):
         """x: [B,No] 基础(ctrl)表达(No=输出基因数); gids: [B,2] 扰动基因索引(-1 填充,
         索引到扩展基因空间); mask: [B,2]"""
         B, N, No = x.shape[0], self.num_genes, self.num_output
         Hd = self.hidden
-        h = self._gene_embeddings()          # [N,H]
+        if mask_ids is None and self.mask_unmeasured and hasattr(self, 'bank_valid'):
+            mask_ids = (~self.bank_valid).nonzero(as_tuple=True)[0]
+        h = self._gene_embeddings(mask_ids)  # [N,H]
         d_all = self._pert_embeddings(h)     # [N,H]
+
+        # v23: 检索式响应迁移（仅未见/未测基因用检索；已测基因直接用实测响应）
+        delta_hat = None
+        if self.retrieval and hasattr(self, 'delta_bank'):
+            q = self.ret_q(h)
+            k = self.ret_k(h)
+            logits = (q @ k.t()) * self.ret_logit_scale / (Hd ** 0.5)
+            logits = logits.masked_fill(~self.bank_valid.unsqueeze(0), -1e9)
+            attn = torch.softmax(logits, dim=-1)          # [N,N]
+            delta_hat = attn @ self.delta_bank            # [N,No]
+            delta_hat[self.bank_valid] = self.delta_bank[self.bank_valid]
         self._aux = None
         if self.aux_response and hasattr(self, 'aux_target'):
             aux_pred = self.aux_head(d_all)                        # [N,K]
@@ -332,13 +372,20 @@ class PRIMEF(nn.Module):
         f = torch.cat([Hp, c_exp, Hp * c_exp], dim=-1).reshape(B * No, 3 * Hd)
         if self.resp_head_on:
             f = torch.cat([f, resp_c.reshape(B * No, 1)], dim=-1)
+        if delta_hat is not None:
+            dslot = torch.gather(
+                delta_hat.unsqueeze(0).expand(B, N, No), 1,
+                gids.clamp(min=0).unsqueeze(-1).expand(B, 2, No)) \
+                * mask.unsqueeze(-1).float()
+            dsum = dslot.sum(dim=1)                       # [B,No] 可加合成
+            f = torch.cat([f, dsum.reshape(B * No, 1)], dim=-1)
         delta = self.film(f).view(B, No)                   # [B,No]
         if self.per_gene_decode:
             delta = delta * self.dec_w + self.dec_b
         return x + delta
 
     # ── 组合预测（评估协议）────────────────────────────────────────
-    def predict_condition(self, ctrl_expr, gene_ids):
+    def predict_condition(self, ctrl_expr, gene_ids, mask_ids=None):
         """ctrl_expr: [N]; gene_ids: 扰动基因索引列表 → 预测扰动后表达 [N]"""
         self.eval()
         device = ctrl_expr.device
@@ -346,4 +393,5 @@ class PRIMEF(nn.Module):
         gids = torch.tensor([gs], device=device)
         mask = (gids >= 0)
         with torch.no_grad():
-            return self.forward(ctrl_expr.unsqueeze(0), gids, mask)[0]
+            return self.forward(ctrl_expr.unsqueeze(0), gids, mask,
+                                mask_ids=mask_ids)[0]
