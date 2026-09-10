@@ -22,3 +22,12 @@ Epoch 14: loss=0.0985 val_corr=0.8073 (252s)
 Epoch 15: loss=0.0985 val_corr=0.8067 (252s)
 Epoch 16: loss=0.0985 val_corr=0.8068 (252s)
 Epoch 17: loss=0.0985 val_corr=0.8068 (252s)
+Epoch 18: loss=0.0985 val_corr=0.8065 (252s)
+Epoch 19: loss=0.0985 val_corr=0.8068 (252s)
+Epoch 20: loss=0.0985 val_corr=0.8073 (252s)
+  最佳 val corr: 0.8093
+predict:   0%|          | 0/21 [00:00<?, ?it/s]predict:  10%|▉         | 2/21 [00:00<00:01, 11.74it/s]predict:  19%|█▉        | 4/21 [00:00<00:01, 12.00it/s]predict:  29%|██▊       | 6/21 [00:00<00:01, 12.12it/s]predict:  38%|███▊      | 8/21 [00:00<00:01, 12.04it/s]predict:  48%|████▊     | 10/21 [00:00<00:00, 12.10it/s]predict:  57%|█████▋    | 12/21 [00:00<00:00, 12.15it/s]predict:  67%|██████▋   | 14/21 [00:01<00:00, 12.18it/s]predict:  76%|███████▌  | 16/21 [00:01<00:00, 12.20it/s]predict:  86%|████████▌ | 18/21 [00:01<00:00, 12.19it/s]predict:  95%|█████████▌| 20/21 [00:01<00:00, 12.20it/s]predict: 100%|██████████| 21/21 [00:01<00:00, 12.14it/s]
+
+===== Adamson2016 seed=0 v23_ret =====
+    1-gene: n= 21  corr_all=0.8151  corr_all_allpert=-0.1284  corr_20de=0.8864  mse_20de=0.1876
+完成: Adamson2016_0_v23_ret

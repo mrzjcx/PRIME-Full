@@ -22,9 +22,13 @@ from prime.data.dataset import PertDataset
 DEFAULT_TAGS = ['v29', 'v23_ret', 'prime_f_ens']
 
 
-def load(seed, tag):
-    p = pd.read_csv(os.path.join(RES, f'Norman2019_{seed}_{tag}_post-pred.csv'), index_col=0)
-    g = pd.read_csv(os.path.join(RES, f'Norman2019_{seed}_{tag}_post-gt.csv'), index_col=0)
+DISPLAY = {'norman2019': 'Norman2019', 'reploglek562': 'ReplogleK562',
+           'adamson2016': 'Adamson2016', 'dixitcombo': 'DixitCombo'}
+
+
+def load(seed, tag, display='Norman2019'):
+    p = pd.read_csv(os.path.join(RES, f'{display}_{seed}_{tag}_post-pred.csv'), index_col=0)
+    g = pd.read_csv(os.path.join(RES, f'{display}_{seed}_{tag}_post-gt.csv'), index_col=0)
     return p, g
 
 
@@ -44,13 +48,18 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--seeds', nargs='+', type=int, default=[0, 1, 2])
     ap.add_argument('--tags', nargs='+', default=DEFAULT_TAGS)
+    ap.add_argument('--dataset', default='norman2019')
     ap.add_argument('--out-tag', default='v28')
     ap.add_argument('--fixed', nargs=3, type=float, default=None)
     ap.add_argument('--step', type=float, default=0.1)
     args = ap.parse_args()
 
     # 数据与参考量
-    ds = PertDataset('/workspace/systema/data/norman2019/norman2019_0.h5ad', seed=0, device='cpu')
+    display = DISPLAY.get(args.dataset, 'Norman2019')
+    h5 = {'norman2019': '/workspace/systema/data/norman2019/norman2019_0.h5ad',
+          'reploglek562': '/workspace/systema/data/replogle_k562/reploglek562_0.h5ad',
+          'adamson2016': '/workspace/systema/data/adamson2016/adamson2016_0.h5ad'}[args.dataset]
+    ds = PertDataset(h5, seed=0, device='cpu')
     pert = ds.pert_centroid('train')
     is_two = lambda c: '+' in c and 'ctrl' not in c
 
@@ -58,8 +67,8 @@ def main():
     data = {}
     for seed in args.seeds:
         try:
-            first, g = load(seed, tags[0])
-            others = {t: load(seed, t)[0] for t in tags[1:]}
+            first, g = load(seed, tags[0], display)
+            others = {t: load(seed, t, display)[0] for t in tags[1:]}
         except FileNotFoundError as e:
             print(f'seed{seed}: 缺文件 {e.filename}, 跳过'); continue
         cols = [c for c in first.columns if c != 'n_train']
@@ -131,10 +140,10 @@ def main():
         pred = sum(wi * d['P'][t] for wi, t in zip(w, tags))
         out = pd.DataFrame(pred, columns=d['cols'])
         out.insert(0, 'n_train', d['ntr']); out.insert(0, 'condition', d['conds'])
-        out.to_csv(os.path.join(RES, f'Norman2019_{s}_{args.out_tag}_post-pred.csv'), index=False)
+        out.to_csv(os.path.join(RES, f'{display}_{s}_{args.out_tag}_post-pred.csv'), index=False)
         gt = pd.DataFrame(d['gt'], columns=d['cols'])
         gt.insert(0, 'n_train', d['ntr']); gt.insert(0, 'condition', d['conds'])
-        gt.to_csv(os.path.join(RES, f'Norman2019_{s}_{args.out_tag}_post-gt.csv'), index=False)
+        gt.to_csv(os.path.join(RES, f'{display}_{s}_{args.out_tag}_post-gt.csv'), index=False)
     print(f'融合预测已写出: {args.out_tag} ({len(data)} seeds)')
 
 
