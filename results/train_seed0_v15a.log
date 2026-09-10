@@ -1,0 +1,47 @@
+[PRIME-F] dataset=Norman2019 seed=0 h5ad=/workspace/systema/data/norman2019/norman2019_0.h5ad
+  cells=89357 genes=5045 conds=277
+  train/val/test 条件: 132/28/117
+  边数: coexpr=1520 ppi=183424 go_terms=4000
+  有单基因训练数据的基因: 68
+  参数量: 1,338,554
+  训练样本: 48884
+Epoch  1: loss=0.0619 val_corr=0.4067 (134s)
+Epoch  2: loss=0.0603 val_corr=0.3945 (132s)
+Epoch  3: loss=0.0602 val_corr=0.4070 (132s)
+Epoch  4: loss=0.0601 val_corr=0.4265 (132s)
+Epoch  5: loss=0.0601 val_corr=0.4467 (132s)
+Epoch  6: loss=0.0599 val_corr=0.4524 (132s)
+Epoch  7: loss=0.0599 val_corr=0.4513 (132s)
+Epoch  8: loss=0.0599 val_corr=0.4518 (131s)
+Epoch  9: loss=0.0599 val_corr=0.4498 (131s)
+Epoch 10: loss=0.0599 val_corr=0.4472 (130s)
+Epoch 11: loss=0.0598 val_corr=0.4543 (129s)
+Epoch 12: loss=0.0598 val_corr=0.4434 (129s)
+Epoch 13: loss=0.0598 val_corr=0.4576 (130s)
+Epoch 14: loss=0.0598 val_corr=0.4535 (131s)
+Epoch 15: loss=0.0598 val_corr=0.4431 (130s)
+Epoch 16: loss=0.0597 val_corr=0.4519 (130s)
+Epoch 17: loss=0.0597 val_corr=0.4528 (130s)
+Epoch 18: loss=0.0597 val_corr=0.4537 (130s)
+Epoch 19: loss=0.0597 val_corr=0.4571 (130s)
+Epoch 20: loss=0.0597 val_corr=0.4552 (130s)
+Epoch 21: loss=0.0597 val_corr=0.4537 (130s)
+Epoch 22: loss=0.0597 val_corr=0.4553 (131s)
+Epoch 23: loss=0.0597 val_corr=0.4572 (131s)
+Epoch 24: loss=0.0597 val_corr=0.4574 (131s)
+Epoch 25: loss=0.0597 val_corr=0.4556 (131s)
+Epoch 26: loss=0.0597 val_corr=0.4531 (131s)
+Epoch 27: loss=0.0597 val_corr=0.4519 (131s)
+Epoch 28: loss=0.0597 val_corr=0.4546 (131s)
+Epoch 29: loss=0.0597 val_corr=0.4519 (130s)
+Epoch 30: loss=0.0597 val_corr=0.4523 (130s)
+  最佳 val corr: 0.4576
+predict:   0%|          | 0/117 [00:00<?, ?it/s]predict:   3%|▎         | 3/117 [00:00<00:05, 21.68it/s]predict:   5%|▌         | 6/117 [00:00<00:05, 21.78it/s]predict:   8%|▊         | 9/117 [00:00<00:04, 22.11it/s]predict:  10%|█         | 12/117 [00:00<00:04, 21.76it/s]predict:  13%|█▎        | 15/117 [00:00<00:04, 21.97it/s]predict:  15%|█▌        | 18/117 [00:00<00:04, 21.79it/s]predict:  18%|█▊        | 21/117 [00:00<00:04, 21.79it/s]predict:  21%|██        | 24/117 [00:01<00:04, 21.85it/s]predict:  23%|██▎       | 27/117 [00:01<00:04, 21.87it/s]predict:  26%|██▌       | 30/117 [00:01<00:03, 21.95it/s]predict:  28%|██▊       | 33/117 [00:01<00:03, 22.07it/s]predict:  31%|███       | 36/117 [00:01<00:03, 22.14it/s]predict:  33%|███▎      | 39/117 [00:01<00:03, 22.23it/s]predict:  36%|███▌      | 42/117 [00:01<00:03, 22.13it/s]predict:  38%|███▊      | 45/117 [00:02<00:03, 22.25it/s]predict:  41%|████      | 48/117 [00:02<00:03, 22.12it/s]predict:  44%|████▎     | 51/117 [00:02<00:02, 22.09it/s]predict:  46%|████▌     | 54/117 [00:02<00:02, 22.01it/s]predict:  49%|████▊     | 57/117 [00:02<00:02, 21.98it/s]predict:  51%|█████▏    | 60/117 [00:02<00:02, 22.02it/s]predict:  54%|█████▍    | 63/117 [00:02<00:02, 22.01it/s]predict:  56%|█████▋    | 66/117 [00:02<00:02, 22.20it/s]predict:  59%|█████▉    | 69/117 [00:03<00:02, 22.26it/s]predict:  62%|██████▏   | 72/117 [00:03<00:02, 22.21it/s]predict:  64%|██████▍   | 75/117 [00:03<00:01, 22.12it/s]predict:  67%|██████▋   | 78/117 [00:03<00:01, 21.93it/s]predict:  69%|██████▉   | 81/117 [00:03<00:01, 22.01it/s]predict:  72%|███████▏  | 84/117 [00:03<00:01, 21.85it/s]predict:  74%|███████▍  | 87/117 [00:03<00:01, 21.94it/s]predict:  77%|███████▋  | 90/117 [00:04<00:01, 21.86it/s]predict:  79%|███████▉  | 93/117 [00:04<00:01, 21.87it/s]predict:  82%|████████▏ | 96/117 [00:04<00:00, 21.89it/s]predict:  85%|████████▍ | 99/117 [00:04<00:00, 22.05it/s]predict:  87%|████████▋ | 102/117 [00:04<00:00, 22.19it/s]predict:  90%|████████▉ | 105/117 [00:04<00:00, 22.22it/s]predict:  92%|█████████▏| 108/117 [00:04<00:00, 22.21it/s]predict:  95%|█████████▍| 111/117 [00:05<00:00, 22.16it/s]predict:  97%|█████████▋| 114/117 [00:05<00:00, 22.14it/s]predict: 100%|██████████| 117/117 [00:05<00:00, 22.10it/s]predict: 100%|██████████| 117/117 [00:05<00:00, 22.04it/s]
+
+===== Norman2019 seed=0 prime_f_v15a =====
+2-gene all: n= 76  corr_all=0.6934  corr_all_allpert=0.5072  corr_20de=0.7703  mse_20de=0.2859
+    1-gene: n= 41  corr_all=0.3463  corr_all_allpert=0.1429  corr_20de=0.5035  mse_20de=0.3557
+  2-gene 0-seen  : n= 16  corr_all_allpert=0.0330
+  2-gene 1-seen  : n= 47  corr_all_allpert=0.5663
+  2-gene 2-seen  : n= 13  corr_all_allpert=0.8772
+完成: Norman2019_0_prime_f_v15a

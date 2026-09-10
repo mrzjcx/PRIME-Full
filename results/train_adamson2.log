@@ -1,0 +1,33 @@
+[PRIME-F] dataset=Adamson2016 seed=2 h5ad=/workspace/systema/data/adamson2016/adamson2016_2.h5ad
+  cells=65899 genes=5060 conds=82
+  train/val/test 条件: 55/6/21
+  边数: coexpr=932 ppi=279528 go_terms=4000
+  有单基因训练数据的基因: 54
+  参数量: 1,012,421
+  训练样本: 52593
+Epoch  1: loss=0.1021 val_corr=0.8035 (157s)
+Epoch  2: loss=0.1001 val_corr=0.7906 (154s)
+Epoch  3: loss=0.0998 val_corr=0.7577 (155s)
+Epoch  4: loss=0.0996 val_corr=0.8079 (155s)
+Epoch  5: loss=0.0995 val_corr=0.7348 (155s)
+Epoch  6: loss=0.0993 val_corr=0.7533 (155s)
+Epoch  7: loss=0.0993 val_corr=0.7960 (154s)
+Epoch  8: loss=0.0992 val_corr=0.7538 (155s)
+Epoch  9: loss=0.0992 val_corr=0.7373 (155s)
+Epoch 10: loss=0.0992 val_corr=0.7108 (155s)
+Epoch 11: loss=0.0991 val_corr=0.7740 (156s)
+Epoch 12: loss=0.0991 val_corr=0.7084 (155s)
+Epoch 13: loss=0.0991 val_corr=0.7919 (154s)
+Epoch 14: loss=0.0991 val_corr=0.7443 (155s)
+Epoch 15: loss=0.0990 val_corr=0.7517 (156s)
+Epoch 16: loss=0.0990 val_corr=0.7368 (153s)
+Epoch 17: loss=0.0990 val_corr=0.7609 (154s)
+Epoch 18: loss=0.0990 val_corr=0.7446 (153s)
+Epoch 19: loss=0.0990 val_corr=0.7475 (154s)
+Epoch 20: loss=0.0990 val_corr=0.7762 (154s)
+  最佳 val corr: 0.8079
+predict:   0%|          | 0/21 [00:00<?, ?it/s]predict:  10%|▉         | 2/21 [00:00<00:01, 17.46it/s]predict:  19%|█▉        | 4/21 [00:00<00:00, 17.78it/s]predict:  29%|██▊       | 6/21 [00:00<00:00, 17.47it/s]predict:  38%|███▊      | 8/21 [00:00<00:00, 17.50it/s]predict:  48%|████▊     | 10/21 [00:00<00:00, 17.63it/s]predict:  57%|█████▋    | 12/21 [00:00<00:00, 17.69it/s]predict:  67%|██████▋   | 14/21 [00:00<00:00, 17.73it/s]predict:  76%|███████▌  | 16/21 [00:00<00:00, 17.84it/s]predict:  86%|████████▌ | 18/21 [00:01<00:00, 17.83it/s]predict:  95%|█████████▌| 20/21 [00:01<00:00, 17.84it/s]predict: 100%|██████████| 21/21 [00:01<00:00, 17.74it/s]
+
+===== Adamson2016 seed=2 prime_f =====
+    1-gene: n= 21  corr_all=0.7257  corr_all_allpert=0.1855  corr_20de=0.7817  mse_20de=0.3804
+完成: Adamson2016_2_prime_f

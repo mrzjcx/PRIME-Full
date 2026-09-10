@@ -1,0 +1,20 @@
+# 大文件 / 可重建产物（不入库）
+checkpoints/
+graphs/
+*.pt
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# CSV 结果文件不入库（本地保留 + 202 服务器已完整备份）
+# 说明: results/ 下的 post-pred/post-gt 预测矩阵与评估 CSV 合计 ~786MB,
+#       纳入版本管理会使仓库膨胀 ~10 倍; 论文数字来源见 results/ 与
+#       work-flow.md §5, 重新评估可用 scripts/eval_systema.sh 一键复算。
+*.csv
+
+# 第三方代码克隆（含各自 .git，可重新 clone；清单见 ref-papers/BASELINE_RESEARCH.md）
+ref-code/
+
+# 系统文件
+.DS_Store
+*.swp

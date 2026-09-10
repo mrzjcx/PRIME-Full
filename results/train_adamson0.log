@@ -1,0 +1,23 @@
+[PRIME-F] dataset=Adamson2016 seed=0 h5ad=/workspace/systema/data/adamson2016/adamson2016_0.h5ad
+  cells=65899 genes=5060 conds=82
+  train/val/test 条件: 55/6/21
+  边数: coexpr=963 ppi=279528 go_terms=4000
+  有单基因训练数据的基因: 54
+  参数量: 1,012,421
+  训练样本: 52480
+Epoch  1: loss=0.1022 val_corr=0.7462 (157s)
+Epoch  2: loss=0.0999 val_corr=0.7718 (157s)
+Epoch  3: loss=0.0996 val_corr=0.7830 (155s)
+Epoch  4: loss=0.0995 val_corr=0.8036 (156s)
+Epoch  5: loss=0.0994 val_corr=0.8253 (154s)
+Epoch  6: loss=0.0992 val_corr=0.8396 (156s)
+Epoch  7: loss=0.0992 val_corr=0.8277 (155s)
+Epoch  8: loss=0.0991 val_corr=0.8401 (154s)
+Epoch  9: loss=0.0991 val_corr=0.8398 (156s)
+Epoch 10: loss=0.0991 val_corr=0.8293 (156s)
+Epoch 11: loss=0.0990 val_corr=0.8481 (156s)
+Epoch 12: loss=0.0990 val_corr=0.8507 (156s)
+Epoch 13: loss=0.0990 val_corr=0.8488 (156s)
+Epoch 14: loss=0.0989 val_corr=0.8462 (155s)
+Epoch 15: loss=0.0989 val_corr=0.8484 (152s)
+Epoch 16: loss=0.0989 val_corr=0.8488 (154s)

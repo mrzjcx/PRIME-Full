@@ -1,0 +1,18 @@
+[PRIME-F] dataset=Adamson2016 seed=0 h5ad=/workspace/systema/data/adamson2016/adamson2016_0.h5ad
+  cells=65899 genes=5060 conds=82
+  train/val/test 条件: 55/6/21
+  边数: coexpr=963 ppi=279528 go_terms=4000
+  有单基因训练数据的基因: 54
+  参数量: 1,012,421
+  训练样本: 52480
+  断点续训: 从 epoch 16 继续 (best_val=0.8507)
+Epoch 17: loss=0.0989 val_corr=0.8511 (235s)
+Epoch 18: loss=0.0989 val_corr=0.8488 (162s)
+Epoch 19: loss=0.0989 val_corr=0.8507 (160s)
+Epoch 20: loss=0.0989 val_corr=0.8493 (158s)
+  最佳 val corr: 0.8511
+predict:   0%|          | 0/21 [00:00<?, ?it/s]predict:  10%|▉         | 2/21 [00:00<00:01, 16.64it/s]predict:  19%|█▉        | 4/21 [00:00<00:01, 16.64it/s]predict:  29%|██▊       | 6/21 [00:00<00:00, 16.99it/s]predict:  38%|███▊      | 8/21 [00:00<00:00, 16.88it/s]predict:  48%|████▊     | 10/21 [00:00<00:00, 17.13it/s]predict:  57%|█████▋    | 12/21 [00:00<00:00, 17.15it/s]predict:  67%|██████▋   | 14/21 [00:00<00:00, 17.10it/s]predict:  76%|███████▌  | 16/21 [00:00<00:00, 16.96it/s]predict:  86%|████████▌ | 18/21 [00:01<00:00, 16.80it/s]predict:  95%|█████████▌| 20/21 [00:01<00:00, 16.74it/s]predict: 100%|██████████| 21/21 [00:01<00:00, 16.88it/s]
+
+===== Adamson2016 seed=0 prime_f =====
+    1-gene: n= 21  corr_all=0.7500  corr_all_allpert=0.0766  corr_20de=0.8006  mse_20de=0.2733
+完成: Adamson2016_0_prime_f

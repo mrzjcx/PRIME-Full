@@ -1,0 +1,16 @@
+# PRIME-F 可移植依赖清单（在 NGC PyTorch 容器基础上 pip 安装）
+# 基准镜像: nvcr.io/nvidia/pytorch:25.04-py3（自带 torch 2.7.0a0+CUDA12.9、torchvision）
+# 实测版本组合（2026-09-09, Python 3.12.3, CUDA 12.9, 驱动 570）:
+#   torch 2.7.0a0+79aa17489c.nv25.04 | torch_geometric 2.6.1 | numpy 1.26.4
+#   scanpy 1.11.5 | anndata 0.11.3 | pandas 2.2.3 | scipy 1.15.2
+#   statsmodels 0.15.0 | seaborn 0.13.2 | scikit-learn 1.6.1 | h5py 3.16.0 | obonet
+torch-geometric==2.6.1
+scanpy==1.11.5
+anndata==0.11.3
+h5py==3.16.0
+statsmodels==0.15.0
+seaborn==0.13.2
+obonet==1.1.0
+tqdm
+pymupdf>=1.24
+# 由 NGC 镜像自带, 无需安装: torch/torchvision/numpy/pandas/scipy/sklearn/matplotlib/networkx

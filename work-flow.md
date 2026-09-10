@@ -1,0 +1,377 @@
+# PRIME-F 项目交接文档（供新 harness 会话接续）
+
+> 最后更新: 2026-09-09 ｜ 项目: PRIME-F（PF）—— 脱离 GEARS 框架的组合扰动预测独立模型
+> 本文件是**唯一的接续入口**：新会话先读完本文件，再按 §3 读其他必读文件，然后按 §6 接续任务。
+
+---
+
+## 0. 环境铁律（/workspace/重要说明.md 全文，2026-09-09 已更新）
+
+1. **Docker 环境**：`/workspace` 下文件夹是宿主机目录持久化挂载。**修改宿主机任务前必须先询问用户**；
+   **唯一例外：`/workspace/code-dsh/PRIME-full/` 可自由创建和修改文件**。
+2. **模型命名：PRIME-F**（full 缩写，论文中简称 **PF**）。
+3. 旧路径 `/data/zjc/...` 现对应 `/workspace/...`；新代码一律用相对路径（`PROJECT_ROOT` 推导）。
+4. 环境已装好：torch 2.7 (NGC nv25.04, CUDA)、torch_geometric 2.6.1、scanpy 1.11.5、anndata 0.11.3、
+   h5py、statsmodels、seaborn、obonet、pymupdf（pip 网络可用）。2× RTX 4090 D (24GB)。
+5. 后台训练用 `python3 -u -m prime.train ... > results/xxx.log 2>&1` + run_in_background；
+   **宿主崩溃会杀掉训练**，一律加 `--resume`（已实现断点续训，每 epoch 存 `_last.pt`）。
+
+---
+
+## 1. 项目背景与目标
+
+- **任务**：脱离 GEARS 框架（避免抄袭风险），保留 PRIME 核心优化，实现独立模型 PRIME-F；
+  在 Norman2019 上达到原 PRIME 论文效果（corr_all_allpert 0.545，其自有 split 口径）甚至超越；
+  按期刊标准（Bioinformatics / Briefings in Bioinformatics 候选）补实验。
+- **已确认决策**：环境安装允许 ✅；命名 PRIME-F ✅；GO 图不删除，做可开关对比 ✅；
+  指标用 Systema 协议（复用 `/workspace/systema/src/run_systema_eval.py`）✅；
+  新增基线论文下载到 `ref-papers/`、代码到 `ref-code/` ✅。
+- **PRIME 保留的四大创新**（论文卖点）：① PPI 增强基因嵌入（λ_ppi 可学习）② 掩码 α 注意力
+  （top-K 门控，仅对有单基因训练数据的扰动生效）③ 统一扰动融合 ④ 纯 MSE 训练。
+
+## 2. 已锁定的模型架构（PRIME-F v2，`prime/model/prime_f.py`）
+
+```
+① 基因编码器: h_g = MLP( E_g + 0.2·GNN_coexpr + λ_ppi·GNN_ppi + λ_go·GNN_go )
+   （三通道: 共表达 SGConv + STRING PPI SGConv + GO 二部图 2-step；λ 可学习, GO 可关）
+② 扰动编码器: d_g = proj(h_g) + λ_d·GNN_ppi_diff(d)   ← 扰动空间 1 层 PPI 扩散(λ_d=0.5 可学习)
+③ 组合融合:   c = MLP([Σd ; d1⊙d2 ; |d1−d2|])           ← 显式建模非加性
+④ 掩码 α:     对训练有单基因数据的扰动, top-K=100 响应基因上 α(g,P)=σ(MLP([h_g;d_P;h_g⊙d_P])),
+             h_g += α·d_P（0-seen 自动跳过）
+⑤ 解码器:     Δ = FiLM([h_g ; c ; h_g⊙c]);  x̂ = x + Δ   ← 残差
+损失: 纯 MSE
+```
+训练协议: 每个扰动细胞配 1 个随机 ctrl 细胞 (x=ctrl, y=扰动后), batch=32, Adam lr=1e-3,
+StepLR(5,0.5), grad clip 1.0, **30 epochs**（20→30 对部分 seed 提升显著）, 按 val 每条件
+ctrl 参考 Pearson 均值选 best ckpt。
+可选开关（消融用）: `--use-ppi/coexpr/go/alpha/pert-ppi/pert-go`、`--diff-topk`（STRING top-k
+稀疏扩散）、`--diff-goj`（GO-Jaccard top-k 图）、`--diff-nores`（无残差聚合）、`--resp-head`
+（响应对齐头, 参考论文机制）、`--resp-profile`（1=纯 GO 谱, 2=[d_g;GO谱] 混合）、
+`--per-gene-decode`、`--aux-response`、`--attn-diff`。
+
+## 3. 新会话必读文件（按顺序）
+
+| # | 路径 | 内容 |
+|---|---|---|
+| 1 | `/workspace/重要说明.md` | 环境铁律（§0 已复刻） |
+| 2 | `/workspace/code-dsh/PRIME-full/work-flow.md` | 本文件 |
+| 3 | `/workspace/code-dsh/PRIME-full/README.md` | 代码结构速览 |
+| 4 | `/workspace/code-dsh/PRIME-full/experiments/QUEUE.md` | 实验筛选明细 |
+| 5 | `/workspace/AAA-base/PRIME_project_paths.md` | 旧项目路径索引（/data/zjc→/workspace） |
+| 6 | `/workspace/AAA-base/PRIME_session_summary_20260730.md` | 旧会话总结（含未验证想法） |
+| 7 | `/workspace/code-dsh/paper/IEEE-conference-PRIME-2.tex` | 原 PRIME 论文（对比基准 0.545） |
+| 8 | `/workspace/code-dsh/paper/2026.07.24.740459.full.pdf` | 参考论文（响应对齐框架, 0-seen 思路来源） |
+| 9 | `/workspace/code-dsh/PRIME-full/prime/model/prime_f.py` | 模型实现 |
+| 10 | `/workspace/code-dsh/PRIME-full/prime/train.py` | 训练/评估入口 |
+
+## 4. 关键文件路径索引
+
+**代码（PRIME-full 内, 全部自研）**
+- `prime/model/prime_f.py`（模型）、`prime/train.py`（训练+预测+内联评估）、
+  `prime/data/dataset.py`（数据容器）、`prime/data/splitter.py`（simulation split 独立实现）、
+  `prime/graph/build.py`（PPI/共表达/GO 二部图/GO-Jaccard/top-k STRING 图）、`prime/config.py`（路径）
+- `experiments/ensemble_predict.py`（多 ckpt 集成预测）、`experiments/run_ablations.sh`、
+  `scripts/eval_systema.sh`、`scripts/check_split_parity.py`
+
+**数据（只读引用）**
+- Norman2019: `/workspace/systema/data/norman2019/norman2019_{0,1,2}.h5ad`（89,357 细胞, 5,045 基因,
+  含 split 标签；另 `norman/perturb_processed.h5ad` + `norman/splits/*.pkl` 为协议参照）
+- Adamson2016: `/workspace/systema/data/adamson2016/adamson2016_{0,1,2}.h5ad`
+- Replogle K562: `/workspace/systema/data/replogle_k562/reploglek562_0.h5ad`（162,246 细胞; 675 个
+  扰动基因不在 HVG 集 → 已实现扩展基因空间 = HVG ∪ 扰动基因）
+- DixitCombo: `/workspace/systema/data/DixitCombo/`
+- 先验: `/workspace/data/prior_knowledge/`（STRING v12 links/aliases、go-basic.obo、goa_human.gaf.gz）
+- 基线预测 CSV（官方评估用）: `/workspace/systema/results/*_post-pred.csv`（Norman）、
+  `/workspace/systema/results/replogle_k562/ReplogleK562_0_gears_*.csv`、已复制到 `results/`
+
+**评估**
+- 官方 Systema 评估脚本: `/workspace/systema/src/run_systema_eval.py`
+  （用法见 `scripts/eval_systema.sh`；CSV 格式: `{Dataset}_{seed}_{method}_post-{pred,gt}.csv`，
+  列 = `condition,n_train,<gene_names>`；dataset 名: Norman2019/Adamson2016/ReplogleK562）
+
+**图缓存**（自动生成, 无需重建）: `PRIME-full/graphs/`（ppi_/coexpr_/gobip_ 前缀, key=前3基因名+长度）
+**checkpoints**: `PRIME-full/checkpoints/`（{Dataset}_{method}_seed{seed}.pt = best, `_last.pt` = 续训用）
+
+## 5. 当前结果快照
+
+### 5.1 Norman2019（官方 Systema 评估, 与基线同 split 同协议, 3-seed）
+| 方法 | 2-gene corr_all_allpert | 0-seen | 1-seen | 2-seen |
+|---|---|---|---|---|
+| nonctl-mean | -0.150 | -0.214 | -0.129 | -0.156 |
+| CPA | 0.013 | 0.017 | 0.010 | 0.017 |
+| scGPT(ft) | 0.339 | 0.067 | 0.346 | 0.582 |
+| GEARS | 0.376 | 0.232 | 0.368 | 0.545 |
+| matching-mean | 0.387 | -0.214 | 0.455 | 0.752 |
+| **PRIME-F v2 (官方)** | **0.4451** | -0.026 | 0.488 | 0.764 |
+| **PRIME-F 各 seed 最优组合 (官方)** | **0.4739** | 0.029 | 0.510 | 0.788 |
+| **PRIME-F 集成 3×3 (官方, 当前论文主结果)** | **0.4796** | -0.027 | **0.530** | **0.809** |
+| 原 PRIME 论文 | 0.545 ⚠️自有 split, 同协议不可直接比 | 0.277 | 0.557 | 0.767 |
+
+各 seed 最优（2-gene all, 内联评估）: seed0 0.505(v2,32ep 等价)/0.519(v17) ｜ seed1 0.435(v2,30ep)
+｜ seed2 0.479(v2,20ep)。集成成员: seed0 {v2 0.505, ts100 0.507, ts200 0.454} ｜
+seed1 {v2-30ep 0.435, ts100 0.422, ts200 0.381} ｜ seed2 {30ep 0.440, ts100 0.447, ts200 0.476}。
+提升（集成, 官方）: vs GEARS +27.4%、vs matching-mean +23.8%、vs scGPT +41.4%。
+**集成结论**: 整体 +0.006（0.474→0.480），1-seen/2-seen 增益明显，0-seen 未修复
+（成员共享系统性误差，平均无法抹平 IKZF3/CDKN1 类转移失败）。
+
+### 5.1b 消融结果（seed0 split0, 30ep, 2-gene all / 0-seen）——论文核心表
+| 配置 | 2-gene | 0-seen | 1-seen | 2-seen | 组件贡献(整体/0-seen) |
+|---|---|---|---|---|---|
+| **v2 全模型** | **0.505** | **0.173** | 0.531 | 0.820 | — |
+| − PPI 通道 (noPPI) | 0.423 | -0.041 | 0.489 | 0.754 | +0.08 / +0.21 |
+| − GO 通道 (noGO) | 0.433 | -0.073 | 0.508 | 0.781 | +0.07 / +0.25 |
+| − 共表达通道 (noCoexpr) | 0.424 | -0.059 | 0.481 | 0.809 | +0.08 / +0.23 |
+| − α 注意力 (noAlpha) | 🔄 GPU0 | | | | |
+| − 扰动扩散 (noDiff) | 🔄 GPU1 | | | | |
+
+**重要发现**: 三大先验通道（PPI/GO/共表达）各自对 0-seen 贡献 +0.21~+0.25，
+是 0-seen 迁移的主要来源；GO 通道的"有无对比"正是用户要求的关键论据。
+
+### 5.1c 0-seen 攻坚最终结论（2026-09-09 收官）
+- 共测试 13 个变体（v3/v4a/v5/v6/v11/v14a/v15a/v16/v17/v18/v19/v20/v21），
+  **无一在 0-seen 上稳定超越 v2**（v2-seed0 0.173 为单 run 最佳；官方 3-seed 集成 -0.027）。
+- 最差条件集中: seed2 的 IKZF3 组合对（-0.48~-0.59）、seed1 的 CDKN1 家族对（-0.36~-0.42）；
+  诊断: IKZF3 仅 1 个已见 PPI 邻居；CDKN1A 虽有 16 个已见邻居但响应方向不一致。
+- 论文策略: 以集成 0.4796 为主结果；0-seen 如实报告（-0.027±0.30 vs GEARS 0.231±0.23，
+  差距≈0.9σ）；用 Replogle unseen +32% 佐证 PPI 迁移机制有效（单基因场景）；
+  消融表展示三通道各自对 0-seen 的贡献；0-seen 组合场景的深度攻坚写入未来工作。
+
+### 5.2 其他数据集（官方评估）
+- **Replogle K562**（272 unseen 单基因）: PRIME-F corr_all **0.467**(GEARS 0.377, +24%),
+  corr_all_allpert **0.299**(GEARS 0.227, +32%)；corr_20de_allpert 0.171(0.184)、mse_20de 0.167(0.153) 略逊。
+- **Adamson2016 seed0**: corr_all **0.750** ≈ GEARS 0.745 / 原 PRIME 0.742（sanity 通过）；
+  seed1/2 训练被中断（epoch 13/20，可 --resume）。
+
+### 5.3 全部变体筛选记录（详见 experiments/QUEUE.md）
+seed0 split0（30ep, 2-gene all / 0-seen / 1-seen / 2-seen）：
+| 变体 | 2-gene | 0-seen | 1-seen | 2-seen | 结论 |
+|---|---|---|---|---|---|
+| v1 无扩散 | 0.471 | 0.067 | — | — | 扩散必要 |
+| **v2 +PPI扩散(锁定)** | **0.505** | **0.173** | 0.531 | 0.820 | 0-seen 最优, 架构锁定 |
+| v3 +GO二部图扰动扩散 | 0.449 | 0.007 | — | — | 更密=更稀释, 判负 |
+| v4a 2层扩散λ=1.0 | val 0.41 | — | — | — | 判负 |
+| v5 aux响应签名 w=0.1 | 0.494 | 0.145 | — | — | 判负 |
+| v6 逐基因解码 | val 0.38 | — | — | — | 判负 |
+| v11 2层扩散λ=0.5 | 0.454 | 0.018 | — | — | 判负 |
+| v14a top-20 STRING 稀疏扩散 | 0.466 | 0.082 | 0.496 | 0.830 | 判负 |
+| v15a 响应对齐头(d_g,w=.02) | 0.507 | 0.033 | 0.566 | 0.877 | 已见↑未见↓ |
+| v16 对齐头去模板 w=.02 | 0.473 | 0.058 | 0.509 | 0.855 | 判负 |
+| **v17 对齐头去模板 w=.05** | **0.519** | 0.107 | 0.565 | 0.861 | seed0 总最优, 但 seed1 0.344 不如 v2-30ep |
+| v18 对齐头纯 GO 谱 | val 0.38 | — | — | — | 止损 |
+| v19 对齐头[d_g;GO谱] | val 0.37 | — | — | — | 止损 |
+| v20 GO-Jaccard top-20 无残差扩散 | 0.505 | 0.142 | 0.548 | 0.794 | ≈v2 无突破 |
+
+**结论**: 变体排序随 seed 翻转（差异在噪声内）→ 锁定 v2 为核心 + 多 torch-seed 集成降方差。
+**0-seen 现状**: 3-seed 均值 -0.026±0.30（GEARS 0.231±0.23），差距 ≈0.9σ；v2-seed0 单 run 0.173。
+最差条件集中在 seed2 的 IKZF3 组合对与 seed1 的 CDKN1 家族对；连通性诊断显示 IKZF3 仅 1 个
+已见 PPI 邻居、CDKN1A 虽有 16 个已见邻居仍失败（邻居响应方向与目标不一致）。
+
+## 6. 接续任务（按优先级, 附命令）
+
+**⏸ 暂停点（2026-09-10 用户主动暂停，全部训练已停止，GPU 空闲）**
+两个消融被中断（均有 `_last.pt`，`--resume` 可续）：
+- `abl_noAlpha`（关 α 注意力）: 中断于 epoch 25/30, val≈0.466
+- `abl_noDiff`（关扰动扩散）: 中断于 epoch 19/30, val≈0.469
+```bash
+cd /workspace/code-dsh/PRIME-full
+python3 -u -m prime.train --dataset norman2019 --seed 0 --method abl_noAlpha \
+  --device cuda:0 --epochs 30 --use-pert-go 0 --use-alpha 0 --resume > results/train_abl_noAlpha.log 2>&1
+python3 -u -m prime.train --dataset norman2019 --seed 0 --method abl_noDiff \
+  --device cuda:1 --epochs 30 --use-pert-go 0 --use-pert-ppi 0 --resume > results/train_abl_noDiff.log 2>&1
+```
+
+**唤醒后立即**
+1. 续跑/收尾 abl_noAlpha、abl_noDiff（命令如上）→ 把结果填入 §5.1b 消融表
+2. 敏感性实验（split0, 30ep）: λ_ppi{0.05,0.3}、K{50,200}、λ_d{0.2,1.0}、diff-topk{50}
+   （脚本 `experiments/run_ablations.sh` 已备, 需去掉其中已跑过的消融项）
+3. 官方汇总 + 统计检验: paired Wilcoxon（PRIME-F 集成 vs GEARS/scGPT, 跨 227 条件）,
+   3-seed mean±std 表 —— 论文 Table 1
+4. 论文阶段: 架构图 / 主表 / 消融表 / λ 敏感性 / α 可解释性（门控基因 pathway 富集）/
+   案例研究三对（FOXF1+FOXL2、MAP2K3+ELMSAN1、FOSB+PTPN12）; 目标期刊 Bioinformatics/Briefings
+5. 新基线（可选）: CellFlow（ref-code/CellFlow）Systema split 适配
+6. DixitCombo（可选）
+
+## 7. 已踩过的坑（重要, 避免重犯）
+
+1. **宿主崩溃/Chrome OOM 会杀训练进程**（与我们无关, 已确认）→ 必须 `--resume` + 每 epoch
+   存 `_last.pt`；恢复命令见 §6。
+2. **训练命令必须 `python3 -u`**, 否则日志缓冲几十分钟不刷。
+3. **bash 工具超时上限约 60s**：长任务一律 run_in_background + 日志重定向; h5ad 加载 13-20s,
+   多文件检查要用后台任务。
+4. **val split 无 ctrl 细胞**：ctrl 配对源要用全量 ctrl 细胞（已修, dataset.py）。
+5. **Replogle 扰动基因含非 HVG 基因**（如 UBL5, 共 675 个）→ 已实现扩展基因空间
+   （嵌入空间 = HVG ∪ 扰动基因, 解码只输出 HVG 维）。新增数据集必须检查 `ds.extra_genes`。
+6. **GO 图缓存**：`load_graphs` 缓存名带 `_v2`（含成员矩阵）, 改图构建参数后要改缓存名或
+   `--rebuild-graphs`。
+7. **film MLP 的 BatchNorm 维度**：解码输入必须展平 [B*N, ·]（3D 输入会让 BN 把 N 当通道数）。
+8. **变量遮蔽 bug**（v1 曾踩）：forward 里 `H` 先用作 hidden 维整数后被张量覆盖 → 已改 `Hd`。
+9. **模型 `.to(dev)` 之后再 register_buffer 的辅助张量会留在 CPU** → `set_aux_target`/
+   `set_resp_target` 必须在 `.to(dev)` 之前调用（已按此实现）。
+10. **旧代码的已知 bug（我们的修正=论文卖点）**: 旧 `run_prime_base.py` top-K 按 pert 字母序
+    ID 索引 delta 行, 与基因索引错位; 旧 GEARS 的 SGConv 对 [B*N,H] 用 N 节点图, 实际只有
+    batch 首样本获得图聚合。PRIME-F 均为语义正确的实现。
+11. **官方评估口径**：原 PRIME 的 0.545 是其自有 split（42/123/999）的数字, 其 CSV 在
+    Systema split 上评估≈0.007 —— 论文中必须强调 PRIME-F 与全部基线**同 split 同协议**。
+12. **`--use-pert-go` 默认已改为 0**（GO 扰动扩散在 v3 判负）; `--diff-nores`/`--resp-*`
+    是实验开关, 主线 v2 命令只需 `--use-pert-go 0`。
+
+## 8. 技术发现汇总（论文素材）
+
+1. 修正旧代码 top-K 索引错位（§7.10）。
+2. 修正旧 GEARS 批量 GNN 语义错误（§7.10）。
+3. PRIME-F 独立化设计: 扰动嵌入 = 先验条件化基因嵌入投影（非字典+GO GNN）；交互融合显式
+   建模非加性；FiLM 解码替代 cross-gene 参数矩阵；GO 通道独立实现（obo+gaf 二部图）且可开关。
+4. 扰动空间扩散的稀疏性 > 深度: 1 层全图 > 2 层全图 > top-k 稀疏 > GO 二部图（实验证据链）。
+5. 训练轮数 20→30 是关键变量（seed1 0.343→0.435）。
+6. 响应对齐（参考论文 bioRxiv 2026.07.24.740459）: 对齐头接入解码器对已见场景显著增益
+   （v17 seed0: 1-seen 0.565 / 2-seen 0.861），但未见场景需要确定性外部描述符, 跨 seed 不稳定。
+7. 0-seen 方差极大（±0.30, n=42/3seed），须 mean±std + 集成报告。
+8. Replogle PPI-only 迁移: PRIME-F 用纯 PPI 先验（无 GO 扰动图）在 272 unseen 上超 GEARS
+   +32%（corr_all_allpert），支撑"物理互作先验足以跨基因迁移"的论文叙事。
+
+## 9. 后台任务监控要点
+
+- 进度: `tail -3 results/train_*.log`（各日志独立）
+- GPU: `nvidia-smi --query-gpu=index,memory.used,utilization.gpu --format=csv,noheader`
+- 任务清单: 本会话的 job 体系在崩溃后不保留 → 靠 `ps aux | grep prime.train` + 日志判断
+- 单 run 时长: Norman ~120s/epoch（30ep≈60min）; Replogle ~530s/epoch; Adamson ~155s/epoch
+
+## 10. 环境复现与配置方式（2026-09-10 导出）
+
+### 10.1 当前环境（实测）
+| 项 | 值 |
+|---|---|
+| 基础镜像 | NVIDIA NGC PyTorch 容器 **nv25.04**（torch 为 NGC 定制 build，非 PyPI） |
+| Python | 3.12.3（`/usr/bin/python3`，系统环境，非 venv） |
+| torch | 2.7.0a0+79aa17489c.nv25.04（CUDA 12.9 编译） |
+| torch_geometric | 2.6.1 |
+| CUDA / 驱动 | 12.9 / 570.172.08 |
+| GPU | 2× RTX 4090 D (24GB) |
+| 关键包 | scanpy 1.11.5、anndata 0.11.3、numpy 1.26.4、pandas 2.2.3、scipy 1.15.2、statsmodels 0.15.0、seaborn 0.13.2、sklearn 1.6.1、h5py 3.16.0、obonet 1.1.0、pymupdf |
+
+### 10.2 导出文件（PRIME-full/ 下）
+- `requirements-frozen.txt`：**完整 pip freeze（331 包）**——含 NGC 容器内 file:// 本地 wheel 路径
+  （torch/torch_geometric/rapids 等），**仅适用于同一容器内核对，不可跨机器直接安装**。
+- `requirements-portable.txt`：**可移植清单**（在 NGC PyTorch 容器基础上需要 pip 补装的包，
+  带版本号）；torch/torchvision/numpy/pandas/scipy/sklearn/matplotlib/networkx 由 NGC 镜像自带。
+- `requirements.txt`：原始最小依赖清单（未锁版本）。
+
+### 10.3 新机器/新容器配置方法（按序）
+```bash
+# 1. 拉取 NGC PyTorch 基础镜像（自带给定版本 torch+CUDA, 免去 torch 编译之苦）
+docker pull nvcr.io/nvidia/pytorch:25.04-py3
+docker run --gpus all -it nvcr.io/nvidia/pytorch:25.04-py3 bash
+# 2. 容器内安装 PRIME-F 依赖（网络可用即可）
+pip install -r /workspace/code-dsh/PRIME-full/requirements-portable.txt
+# 3. 自检（应无报错）
+python3 -c "import torch, torch_geometric, scanpy, anndata, obonet, statsmodels, seaborn, h5py; print('env OK')"
+# 4. 若用非 NGC 环境, 需自行安装匹配 CUDA 的 torch(≥2.0)+torch_geometric(≥2.5),
+#    再按 requirements-portable.txt 装其余包; 参考 requirements-frozen.txt 核对版本
+```
+> 注: 训练代码仅依赖 torch / torch_geometric / numpy / pandas / scipy / scanpy(anndata 读写) /
+> statsmodels(可选, 统计检验) / obonet(GO 图) / tqdm / matplotlib+seaborn(画图)。
+> 若 GPU 架构不同（如 A100/H100），torch 版本可由 NGC 镜像决定，无需改代码。
+> 数据与先验文件均为只读引用（§4），换机器时需同步挂载 /workspace 对应目录或改 `prime/config.py` 的环境变量
+> （PRIMEF_DATA / PRIMEF_PPI_LINKS / PRIMEF_PPI_ALIASES / PRIMEF_GO_OBO / PRIMEF_GO_GAF）。
+
+## 11. 交接准备检查单（本次交接已完成 ✅）
+- [x] 全部训练进程已停止、GPU 已释放（noAlpha/noDiff 中断于 epoch 25/19，`_last.pt` 可续）
+- [x] 环境导出: requirements-frozen.txt + requirements-portable.txt + §10 配置方法
+- [x] 结果快照（§5）、变体记录（§5.3 + QUEUE.md）、坑清单（§7）、技术发现（§8）齐备
+- [x] 接续任务与精确命令（§6）齐备
+- [x] 环境铁律（§0，含更新后的 /workspace/重要说明.md 全文：PRIME-F 命名 + PRIME-full 可自由修改）
+
+## 12. 迁移到 202 服务器（yf-auto@192.168.0.202:/mnt/HDD3/zjc/workspace_dsh）
+
+> 核对与补全日期: 2026-09-10 ｜ 传输方式: rsync over ssh（sshpass -e, --partial 断点续传）
+
+### 12.1 必须复制过去的内容（不可重建）
+| 路径 | 大小 | 说明 |
+|---|---|---|
+| `code-dsh/PRIME-full/prime/` `experiments/` `scripts/` | <1 MB | 全部自研代码（模型/数据/图/训练/评估） |
+| `code-dsh/PRIME-full/work-flow.md` `README.md` `requirements*.txt` | <50 KB | 交接文档 + 环境清单 |
+| `code-dsh/PRIME-full/results/` | ~790 MB | 全部预测 CSV（post-pred/post-gt）、评估 CSV（systema_eval_*）、训练日志 —— **论文表格的原始数据** |
+| `code-dsh/PRIME-full/checkpoints/*.pt`（best，**非** `_last`） | ~8 GB | 集成 9 成员 + 消融 best + Replogle/Adamson best —— 集成预测与结果复现必需 |
+| `code-dsh/PRIME-full/ref-papers/` `ref-code/` | ~230 MB | 新基线论文 PDF + 官方代码（CellFlow/SAMS-VAE/PerturbNet/TxPert/scPRAM） |
+| `code-dsh/paper/` | 17 MB | 原 PRIME 论文 tex/图/参考论文 PDF（含 2026.07.24 响应对齐论文） |
+| `code-dsh/PRIME-project/` | 332 KB | 前一代 PRIME-base 相对路径版代码（历史对照） |
+| `systema/` | 44 GB | 数据集（norman2019/adamson2016/replogle_k562/DixitCombo 的 h5ad + splits + gene2go）+ **官方评估脚本 `systema/src/run_systema_eval.py`** + 基线预测 CSV |
+| `data/`（→ 202 上位于 `/mnt/HDD3/zjc/data`） | 44 GB | STRING PPI v12、go-basic.obo、goa_human.gaf.gz、原始 h5ad。**新机器需放回 `/workspace/data`**（或改 `prime/config.py` 的 `PRIMEF_*` 环境变量） |
+| `TestMethods/` | 38 GB | 历史结果（Adamson/prime 的 GEARS 基线预测 CSV 等；论文基线对照） |
+| `GEARS/` | 15 MB | GEARS 基线代码（对比方法复跑用） |
+| `AAA-base/` | 16 MB | 旧项目路径文档 + 会话总结 |
+| `重要说明.md` | <1 KB | 环境铁律 |
+
+### 12.2 可以到新环境再生成 / 可跳过（减小传输量）
+| 路径 | 大小 | 处理方式 |
+|---|---|---|
+| `code-dsh/PRIME-full/graphs/*.pt` | 1.4 GB | **可跳过**：首次训练自动重建（PPI ~22s、共表达 ~13s、GO 二部图 ~13s/数据集）, 缓存于 `graphs/` |
+| `checkpoints/*_last.pt`（非中断任务） | ~3.5 GB | **可跳过**：仅含优化器状态用于断点续训；训练已完成的任务无需 |
+| `checkpoints/Norman2019_prime_f_v21_*.pt` | ~730 MB | **可跳过**：已判负变体，结论已记录在日志与 CSV |
+| `checkpoints/Adamson2016_*_last.pt` | ~470 MB | 可跳过（训练已完成） |
+| `__pycache__/` | 小 | 可跳过 |
+| `data/` 中与当前工作无关的原始大文件（SciPlex/GSE264667/kang 等） | ~30 GB | 仅未来药物+基因方向需要；当前 PRIME-F 工作不使用 |
+| `TestMethods/sc/`（R 环境等历史文件） | 部分 | 可跳过（如只关心基线 CSV，可只取 `TestMethods/*/result_multi/*.csv`） |
+| 重新训练 | — | 所有 ckpt 都可由代码重跑（Norman 单 run ≈60 min/30ep；Replogle ≈2.5 h） |
+
+### 12.3 202 服务器核对结果（2026-09-10）
+- **已完整同步**（rsync 差异检查 0 文件）：`systema/`(44G)、`TestMethods/`(38G)、`tutorials/`(35M)、
+  `AAA-base/`(16M)、`GEARS/`(15M)、`code-dsh/paper`(17M)、`code-dsh/PRIME-project`(332K)
+- **`/workspace/data` → `/mnt/HDD3/zjc/data`**：已完整同步（80/80 文件 MD5 一致, 44G, 见该目录下
+  `data-sync-report.md`）。⚠️ 注意它在 `workspace_dsh/` 之外；若新机器要求 `/workspace/data`
+  布局，需移动/软链：`ln -s /mnt/HDD3/zjc/data /mnt/HDD3/zjc/workspace_dsh/data`
+- **本次补全 `code-dsh/PRIME-full`**：传输 2.1 GB（11.6 MB/s, ~3 min），内容 =
+  新增/更新的 `work-flow.md`、`requirements-frozen.txt`、`requirements-portable.txt`、
+  `prime/train.py`、`experiments/ensemble_predict.py`、全部 `results/`（235 MB）、
+  集成成员 ckpt ×6（ts100/ts200 × seed0/1/2）、消融 ckpt ×3（noGO/noPPI/noCoexpr）、
+  中断消融 best+`_last` ×4（noAlpha/noDiff）。跳过项见 §12.2。
+- **远程校验通过**：PRIME-full 总计 15 GB；checkpoints 58 个 `.pt`（含 25 个 `_last`）；
+  results 175 个 csv/log；关键 best ckpt（seed0/1、seed2_30ep、ts100/ts200 ×3 seed、abl_*、
+  ReplogleK562）逐一确认存在。
+
+### 12.4 新机器恢复步骤
+```bash
+# 1) 复制/挂载（示例: 目标 /workspace）
+rsync -av --partial /mnt/HDD3/zjc/workspace_dsh/ /workspace/
+rsync -av --partial /mnt/HDD3/zjc/data/           /workspace/data/     # §12.3 注意项
+# 2) 环境（见 §10.3）: NGC PyTorch 25.04 容器 + pip install requirements-portable.txt
+# 3) 自检
+cd /workspace/code-dsh/PRIME-full
+python3 scripts/check_split_parity.py          # 应输出 3 个 seed 完全一致
+python3 -m prime.train --dataset norman2019 --seed 0 --method smoke --epochs 1 \
+        --use-pert-go 0                            # 冒烟: 自动重建 graphs 缓存
+# 4) 续跑（§6 暂停点）或直接进入论文阶段
+```
+
+## 13. 新容器环境（2026-09-10 第二次迁移后）与 Git 管理
+
+### 13.1 新容器状态（已完成配置 ✅）
+| 项 | 值 |
+|---|---|
+| 基础镜像 | NGC PyTorch **nv25.04**（与上一环境同源） |
+| Python / torch / pyg | 3.12.3 / 2.7.0a0+79aa17489c.nv25.04 / 2.6.1（镜像自带） |
+| **GPU（变化）** | **2× RTX 3090 24GB**（上一环境为 4090 D；显存相同，单卡算力约低 30-40%，训练时间预期 +30~50%） |
+| 补装依赖 | `pip install -r requirements-portable.txt` → scanpy 1.11.5 / anndata 0.11.3 / h5py 3.16.0 / statsmodels 0.15.0 / seaborn 0.13.2 / obonet ✅ |
+| 数据 | `/workspace/systema/data`(42G) + `/workspace/data`(44G, 先验齐全) ✅ |
+| 缓存恢复 | `graphs/` 16 个缓存文件、`checkpoints/` 58 个 `.pt` 均已就位 ✅ |
+| 自检结果 | `check_split_parity.py` 3/3 seed 完全一致；全部模块导入 OK；CUDA 可用 ✅ |
+
+### 13.2 Git 仓库（PRIME-Full）
+- 仓库路径: `/workspace/code-dsh/PRIME-full/`（`git init` 于 2026-09-10，分支 `main`）
+- 身份: `user.name=mrzjcx`、`user.email=mrzjcx@email.com`（仓库级配置）
+- 远程: `origin = git@github.com:mrzjcx/PRIME-Full.git`（私有仓库）
+- SSH key: `~/.ssh/id_ed25519`（ed25519，无口令），公钥内容：
+  `ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIE3xnlgBhGgsWeVolgu8rFUyT2g4re7L9ViKuHqX7GPL mrzjcx@email.com`
+  （**需手动添加到 GitHub → Settings → SSH keys**，添加前 `git push` 会报 Permission denied）
+- 首次提交: `54e996b`（213 文件，含 `results/` 全部 CSV）
+- `.gitignore` 排除: `checkpoints/`、`graphs/`、`*.pt`、`ref-code/`（第三方克隆）、`__pycache__/`
+- 注意: 仓库目录属主为 `ubuntu` 而容器内以 root 运行 → 已配置
+  `git config --global --add safe.directory '*'` 规避 dubious ownership 报错
+- 常用命令:
+  ```bash
+  cd /workspace/code-dsh/PRIME-full
+  git status                # 查看改动
+  git add -A && git commit -m "说明"   # 提交（CSV 结果建议随实验一并提交）
+  git push origin main      # 推送（需先添加 SSH 公钥）
+  ```
+

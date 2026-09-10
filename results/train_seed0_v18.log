@@ -1,0 +1,17 @@
+[PRIME-F] dataset=Norman2019 seed=0 h5ad=/workspace/systema/data/norman2019/norman2019_0.h5ad
+  cells=89357 genes=5045 conds=277
+  train/val/test 条件: 132/28/117
+  边数: coexpr=1520 ppi=183424 go_terms=4000
+  有单基因训练数据的基因: 68
+  参数量: 3,331,962
+  训练样本: 48884
+Epoch  1: loss=0.0627 val_corr=0.3648 (133s)
+Epoch  2: loss=0.0608 val_corr=0.3522 (132s)
+Epoch  3: loss=0.0606 val_corr=0.3617 (135s)
+Epoch  4: loss=0.0605 val_corr=0.3675 (132s)
+Epoch  5: loss=0.0604 val_corr=0.3587 (133s)
+Epoch  6: loss=0.0603 val_corr=0.3630 (133s)
+Epoch  7: loss=0.0602 val_corr=0.3648 (132s)
+Epoch  8: loss=0.0602 val_corr=0.3686 (131s)
+Epoch  9: loss=0.0602 val_corr=0.3804 (132s)
+Epoch 10: loss=0.0602 val_corr=0.3791 (132s)
