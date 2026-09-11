@@ -88,13 +88,15 @@ else:
     raise SystemExit(f'缺少 SLIM STRING 嵌入文件: {STRING_EMB}')
 
 # GO 成员（SVD 压缩）
+# 注意: mem 必须在 use_go=0 时也保持已定义（下游邻居/交互项构造会引用它），
+#       否则 `--use-go 0` 会在第 166 行抛 NameError（2026-09-11 审计发现并修复）。
+mem = None
 if args.use_go:
     for c in sorted(glob.glob(os.path.join(ROOT, 'graphs', 'gobip_*.pt'))):
         obj = torch.load(c)
         if isinstance(obj, tuple) and len(obj) == 3 and obj[2] is not None and obj[2].shape[0] == N:
+            print(f'GO 缓存: {os.path.basename(c)}')
             mem = obj[2].float().numpy(); break
-    else:
-        mem = None
     if mem is not None:
         from numpy.linalg import svd
         k_go = min(32, mem.shape[1] - 1)
