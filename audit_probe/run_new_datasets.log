@@ -1,0 +1,20 @@
+########## TianCRISPRi ##########
+--- 非参数基线
+  已写出: TianCRISPRi_1_nonctl-mean_post-{pred,gt}.csv, TianCRISPRi_1_matching-mean_post-{pred,gt}.csv, TianCRISPRi_1_additive_post-{pred,gt}.csv, TianCRISPRi_1_zeroknow_post-{pred,gt}.csv
+=== TianCRISPRi seed2: 32300 细胞, 5159 基因, 测试条件 46, 单基因库 125 ===
+  已写出: TianCRISPRi_2_nonctl-mean_post-{pred,gt}.csv, TianCRISPRi_2_matching-mean_post-{pred,gt}.csv, TianCRISPRi_2_additive_post-{pred,gt}.csv, TianCRISPRi_2_zeroknow_post-{pred,gt}.csv
+--- PRIME-F-P 剪枝模型
+  File "/workspace/code-dsh/PRIME-full/experiments/retrieval_model.py", line 172, in main
+    subdir, display = DISPLAY[args.dataset]
+                      ~~~~~~~^^^^^^^^^^^^^^
+KeyError: 'tian_crispri'
+########## TianCRISPRa ##########
+--- 非参数基线
+  已写出: TianCRISPRa_1_nonctl-mean_post-{pred,gt}.csv, TianCRISPRa_1_matching-mean_post-{pred,gt}.csv, TianCRISPRa_1_additive_post-{pred,gt}.csv, TianCRISPRa_1_zeroknow_post-{pred,gt}.csv
+=== TianCRISPRa seed2: 21039 细胞, 5052 基因, 测试条件 25, 单基因库 67 ===
+  已写出: TianCRISPRa_2_nonctl-mean_post-{pred,gt}.csv, TianCRISPRa_2_matching-mean_post-{pred,gt}.csv, TianCRISPRa_2_additive_post-{pred,gt}.csv, TianCRISPRa_2_zeroknow_post-{pred,gt}.csv
+--- PRIME-F-P 剪枝模型
+  File "/workspace/code-dsh/PRIME-full/experiments/retrieval_model.py", line 172, in main
+    subdir, display = DISPLAY[args.dataset]
+                      ~~~~~~~^^^^^^^^^^^^^^
+KeyError: 'tian_crispra'

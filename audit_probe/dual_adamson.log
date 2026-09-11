@@ -1,0 +1,21 @@
+  seed0: 21 测试条件, 4 方法
+  seed1: 21 测试条件, 4 方法
+  seed2: 21 测试条件, 4 方法
+
+原始逐条件结果: results/dual_metrics_adamson2016.csv (252 行)
+
+===== 1-gene（n=252）=====
+        corr_all  corr_all_allpert  corr_20de  corr_20de_allpert  mse_20de  centroid_acc  centroid_rank   n
+method                                                                                                     
+bl        0.7291           -0.0001     0.7681             0.0000    0.2742        0.7937         0.2167  63
+gears     0.6940            0.1842     0.7756             0.1478    0.2544        0.0952         0.3119  63
+pf_p      0.7815            0.3981     0.7942             0.4668    0.2028        0.2063         0.2730  63
+v31       0.7726            0.3985     0.7866             0.4159    0.2041        0.2222         0.2794  63
+
+===== 配对 Wilcoxon（基准 = pf_p, 指标 corr_all_allpert）=====
+  pf_p vs v31              [all   ] n= 63 Δ=-0.0004 p=0.184
+  pf_p vs v31              [0-seen] n= 63 Δ=-0.0004 p=0.184
+  pf_p vs gears            [all   ] n= 63 Δ=+0.2139 p=3.55e-05
+  pf_p vs gears            [0-seen] n= 63 Δ=+0.2139 p=3.55e-05
+  pf_p vs bl               [all   ] n= 63 Δ=+0.3982 p=4.08e-09
+  pf_p vs bl               [0-seen] n= 63 Δ=+0.3982 p=4.08e-09

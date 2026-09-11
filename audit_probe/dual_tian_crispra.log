@@ -1,0 +1,24 @@
+  seed0: 25 测试条件, 5 方法
+  seed1: 25 测试条件, 5 方法
+  seed2: 25 测试条件, 5 方法
+
+原始逐条件结果: results/dual_metrics_tian_crispra.csv (375 行)
+
+===== 1-gene（n=375）=====
+               corr_all  corr_all_allpert  corr_20de  corr_20de_allpert  mse_20de  centroid_acc  centroid_rank   n
+method                                                                                                            
+additive         0.5307            0.0139     0.6220             0.0000    0.0404        0.9200         0.0833  75
+matching-mean    0.5250           -0.0142     0.6092             0.0367    0.0395        0.9200         0.0833  75
+nonctl-mean      0.5250           -0.0142     0.6092             0.0367    0.0395        0.9200         0.0833  75
+pf_p             0.4324            0.0243     0.5182            -0.0437    0.0433        0.0133         0.5194  75
+pf_p_calib       0.4324           -0.0177     0.5182             0.0630    0.0423        0.0267         0.5133  75
+
+===== 配对 Wilcoxon（基准 = pf_p_calib, 指标 corr_all_allpert）=====
+  pf_p_calib vs pf_p             [all   ] n= 75 Δ=-0.0420 p=0.00119
+  pf_p_calib vs pf_p             [0-seen] n= 75 Δ=-0.0420 p=0.00119
+  pf_p_calib vs additive         [all   ] n= 75 Δ=-0.0316 p=0.265
+  pf_p_calib vs additive         [0-seen] n= 75 Δ=-0.0316 p=0.265
+  pf_p_calib vs matching-mean    [all   ] n= 75 Δ=-0.0034 p=0.72
+  pf_p_calib vs matching-mean    [0-seen] n= 75 Δ=-0.0034 p=0.72
+  pf_p_calib vs nonctl-mean      [all   ] n= 75 Δ=-0.0034 p=0.72
+  pf_p_calib vs nonctl-mean      [0-seen] n= 75 Δ=-0.0034 p=0.72

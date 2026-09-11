@@ -1,0 +1,12 @@
+########## TianCRISPRi : PRIME-F-P ##########
+  STRING 嵌入: 命中 3394/5159
+  写出 TianCRISPRi_1_pf_p_post-{pred,gt}.csv (46 条件, 库内已测基因 125)
+=== TianCRISPRi seed2 ===
+  STRING 嵌入: 命中 3394/5159
+  写出 TianCRISPRi_2_pf_p_post-{pred,gt}.csv (46 条件, 库内已测基因 125)
+########## TianCRISPRa : PRIME-F-P ##########
+  STRING 嵌入: 命中 3460/5052
+  写出 TianCRISPRa_1_pf_p_post-{pred,gt}.csv (25 条件, 库内已测基因 67)
+=== TianCRISPRa seed2 ===
+  STRING 嵌入: 命中 3460/5052
+  写出 TianCRISPRa_2_pf_p_post-{pred,gt}.csv (25 条件, 库内已测基因 67)

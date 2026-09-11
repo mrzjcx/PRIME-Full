@@ -1,0 +1,18 @@
+########## Tian CRISPRi → Systema 格式 ##########
+读入: (32300, 33538)  obs: ['guide_id', 'perturbation', 'tissue_type', 'celltype', 'cancer', 'disease', 'perturbation_type', 'organism', 'batch', 'nperts', 'ngenes', 'ncounts', 'percent_mito', 'percent_ribo', 'percent_hemo']
+  别名修正 440 个细胞; 扰动数=185
+  基因空间: 5159 (HVG 5000 ∪ 扰动基因 184); 细胞: 32300
+  细胞数>= 2 的扰动: 184; 丢弃 0 个 []
+  扰动基因 184; 对照细胞 437
+  seed0: /workspace/code-dsh/PRIME-full/data_new/tian_crispri/tian_crispri_0.h5ad  细胞 {'train': 21595, 'test': 8343, 'val': 2362}  条件 train=126/val=13/test=46
+  seed1: /workspace/code-dsh/PRIME-full/data_new/tian_crispri/tian_crispri_1.h5ad  细胞 {'train': 21571, 'test': 8247, 'val': 2482}  条件 train=126/val=13/test=46
+  seed2: /workspace/code-dsh/PRIME-full/data_new/tian_crispri/tian_crispri_2.h5ad  细胞 {'train': 21909, 'test': 8059, 'val': 2332}  条件 train=126/val=13/test=46
+########## Tian CRISPRa → Systema 格式 ##########
+读入: (21193, 33538)  obs: ['guide_id', 'perturbation', 'tissue_type', 'celltype', 'cancer', 'disease', 'perturbation_type', 'organism', 'batch', 'nperts', 'ngenes', 'ncounts', 'percent_mito', 'percent_ribo', 'percent_hemo']
+  别名修正 197 个细胞; 扰动数=101
+  基因空间: 5052 (HVG 5000 ∪ 扰动基因 100); 细胞: 21039
+  细胞数>= 2 的扰动: 99; 丢弃 0 个 []
+  扰动基因 99; 对照细胞 434
+  seed0: /workspace/code-dsh/PRIME-full/data_new/tian_crispra/tian_crispra_0.h5ad  细胞 {'train': 14221, 'test': 5581, 'val': 1237}  条件 train=68/val=7/test=25
+  seed1: /workspace/code-dsh/PRIME-full/data_new/tian_crispra/tian_crispra_1.h5ad  细胞 {'train': 14189, 'test': 4863, 'val': 1987}  条件 train=68/val=7/test=25
+  seed2: /workspace/code-dsh/PRIME-full/data_new/tian_crispra/tian_crispra_2.h5ad  细胞 {'train': 13957, 'test': 5319, 'val': 1763}  条件 train=68/val=7/test=25

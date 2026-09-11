@@ -1,0 +1,53 @@
+  seed0: 117 测试条件, 4 方法
+  seed1: 107 测试条件, 4 方法
+  seed2: 117 测试条件, 4 方法
+
+原始逐条件结果: results/dual_metrics_norman.csv (1364 行)
+
+===== 2-gene all（n=908）=====
+          corr_all  corr_all_allpert  corr_20de  corr_20de_allpert  mse_20de  centroid_acc  centroid_rank  centroid_acc_norm  centroid_rank_norm    n
+method                                                                                                                                               
+additive    0.7313            0.5703     0.7924             0.6758    0.2715        0.3656         0.1610             0.3480              0.1396  227
+gears       0.5927            0.3764     0.7780             0.6366    0.2824        0.0661         0.3169             0.0529              0.2294  227
+pf_p        0.7449            0.6055     0.8223             0.7368    0.2334        0.3084         0.1388             0.3789              0.0811  227
+v33         0.7464            0.6093     0.8130             0.7166    0.2510        0.2863         0.1311             0.3612              0.1002  227
+
+===== 0-seen（n=168）=====
+          corr_all  corr_all_allpert  corr_20de  corr_20de_allpert  mse_20de  centroid_acc  centroid_rank  centroid_acc_norm  centroid_rank_norm   n
+method                                                                                                                                              
+additive    0.5577            0.2347     0.6224             0.4362    0.4664        0.0238         0.1846             0.0000              0.3640  42
+gears       0.5032            0.2315     0.6822             0.5312    0.3963        0.0238         0.3995             0.0000              0.3751  42
+pf_p        0.5782            0.3414     0.7094             0.5953    0.3631        0.0238         0.2507             0.0238              0.2093  42
+v33         0.5832            0.3484     0.6827             0.5510    0.4144        0.0714         0.1861             0.0238              0.2088  42
+
+===== 1-seen（n=568）=====
+          corr_all  corr_all_allpert  corr_20de  corr_20de_allpert  mse_20de  centroid_acc  centroid_rank  centroid_acc_norm  centroid_rank_norm    n
+method                                                                                                                                               
+additive    0.7253            0.5800     0.7894             0.6637    0.2709        0.3873         0.1859             0.3380              0.1148  142
+gears       0.5851            0.3683     0.7721             0.6170    0.2938        0.0352         0.3187             0.0282              0.2251  142
+pf_p        0.7410            0.6048     0.8114             0.7142    0.2405        0.2958         0.1370             0.3662              0.0671  142
+v33         0.7448            0.6117     0.8042             0.6946    0.2593        0.2606         0.1473             0.3873              0.0937  142
+
+===== 2-seen（n=172）=====
+          corr_all  corr_all_allpert  corr_20de  corr_20de_allpert  mse_20de  centroid_acc  centroid_rank  centroid_acc_norm  centroid_rank_norm   n
+method                                                                                                                                              
+additive    0.9206            0.8658     0.9684             0.9496    0.0832        0.6279         0.0561             0.7209              0.0025  43
+gears       0.7056            0.5446     0.8911             0.8043    0.1336        0.2093         0.2301             0.1860              0.1013  43
+pf_p        0.9206            0.8658     0.9684             0.9496    0.0832        0.6279         0.0353             0.7674              0.0021  43
+v33         0.9113            0.8565     0.9693             0.9509    0.0642        0.5814         0.0239             0.6047              0.0153  43
+
+===== 1-gene（n=456）=====
+          corr_all  corr_all_allpert  corr_20de  corr_20de_allpert  mse_20de  centroid_acc  centroid_rank  centroid_acc_norm  centroid_rank_norm    n
+method                                                                                                                                               
+additive    0.5149            0.1788     0.5624            -0.0804    0.3286        0.3158         0.1959             0.0263              0.2340  114
+gears       0.4360            0.1829     0.6130             0.1956    0.2822        0.0351         0.1761             0.0439              0.2326  114
+pf_p        0.5026            0.2929     0.6058             0.2872    0.2737        0.1316         0.1483             0.1053              0.1648  114
+v33         0.5361            0.3175     0.6135             0.1888    0.3017        0.0263         0.1683             0.0439              0.1574  114
+
+===== 配对 Wilcoxon（基准 = pf_p, 指标 corr_all_allpert）=====
+  pf_p vs v33              [all   ] n=341 Δ=-0.0108 p=0.0175
+  pf_p vs v33              [0-seen] n=156 Δ=-0.0199 p=0.188
+  pf_p vs gears            [all   ] n=341 Δ=+0.1893 p=8.72e-33
+  pf_p vs gears            [0-seen] n=156 Δ=+0.1100 p=2.8e-07
+  pf_p vs additive         [all   ] n=341 Δ=+0.0617 p=0.0332
+  pf_p vs additive         [0-seen] n=156 Δ=+0.1122 p=0.0225

@@ -1,0 +1,10 @@
+### TianCRISPRi v31 检索通路（对照）
+  File "/workspace/code-dsh/PRIME-full/experiments/response_transfer.py", line 49, in <module>
+    subdir, display = {'norman2019': ('norman2019', 'Norman2019'),
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'tian_crispri'
+### TianCRISPRa v31 检索通路（对照）
+  File "/workspace/code-dsh/PRIME-full/experiments/response_transfer.py", line 49, in <module>
+    subdir, display = {'norman2019': ('norman2019', 'Norman2019'),
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'tian_crispra'

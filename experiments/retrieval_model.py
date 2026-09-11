@@ -45,7 +45,12 @@ from prime.data.dataset import PertDataset
 
 DISPLAY = {'norman2019': ('norman2019', 'Norman2019'),
            'reploglek562': ('replogle_k562', 'ReplogleK562'),
-           'adamson2016': ('adamson2016', 'Adamson2016')}
+           'adamson2016': ('adamson2016', 'Adamson2016'),
+           'dixitcombo': ('DixitCombo', 'DixitCombo'),
+           # 新数据集（由 audit_probe/prepare_new_datasets.py 生成到 data_new/）
+           'tian_crispri': ('tian_crispri', 'TianCRISPRi'),
+           'tian_crispra': ('tian_crispra', 'TianCRISPRa'),
+           'replogle_rpe1': ('replogle_rpe1', 'ReplogleRPE1')}
 
 
 class RetrievalModel:
@@ -60,11 +65,11 @@ class RetrievalModel:
     """
 
     def __init__(self, ds, emb_path, k=15, w_knn=0.85, lam=1.0,
-                 use_ridge=True, use_int=True, min_cells=5):
+                 use_ridge=True, use_int=True, min_cells=5, calib=1):
         self.ds = ds
         self.N, self.No = ds.n_genes, ds.n_hvg
         self.k, self.w_knn, self.lam = k, w_knn, lam
-        self.use_ridge, self.use_int = use_ridge, use_int
+        self.use_ridge, self.use_int, self.calib = use_ridge, use_int, calib
         self.ctrl = ds.ctrl_mean('train')
         self.pert = ds.pert_centroid('train')
         self.template = self.pert - self.ctrl
@@ -141,7 +146,21 @@ class RetrievalModel:
         return base
 
     def _predict_all(self):
-        return {g: self._predict_gene(g) for g in range(self.N)}
+        d = {g: self._predict_gene(g) for g in range(self.N)}
+        # ── 幅度校准（可关）──────────────────────────────────────────────
+        # 检索得到的 Δ̂ 是已测响应的凸组合 → 幅度被平均化而偏小（实测 Norman/Tian 上
+        # 预测幅度 / 真值幅度 ≈ 0.6）。Pearson 类指标对尺度不敏感，但**质心判别**
+        # （centroid accuracy）对尺度极敏感：幅度偏小 → 预测质心离所有 GT 质心都远 → 全错。
+        # 校准系数只用**训练集已测单基因响应**的幅度统计，不接触测试集。
+        if self.calib:
+            tgt = np.mean([np.linalg.norm(self.bank[g]) for g in self.meas])
+            cur = np.mean([np.linalg.norm(d[g]) for g in range(self.N)
+                           if g not in self.meas_set and np.linalg.norm(d[g]) > 1e-12]) \
+                if any(g not in self.meas_set for g in range(self.N)) else tgt
+            s = float(tgt / max(cur, 1e-12))
+            print(f'  幅度校准: 目标|Δ|={tgt:.4f} 当前|Δ|={cur:.4f} → 系数 {s:.3f}')
+            d = {g: (v * s).astype(np.float32) for g, v in d.items()}
+        return d
 
     def predict_condition(self, gene_ids):
         """基因索引列表 → 预测表达向量（ctrl + ΣΔ̂ + 交互项）。"""
@@ -163,22 +182,30 @@ def main():
     ap.add_argument('--lam', type=float, default=1.0)
     ap.add_argument('--no-ridge', action='store_true')
     ap.add_argument('--no-interaction', action='store_true')
+    ap.add_argument('--calib', type=int, default=1,
+                    help='幅度校准: 用训练集已测 Δ 的平均幅度重标定预测幅度（1=开）')
     ap.add_argument('--no-graph', action='store_true',
                     help='保留参数以保持 CLI 兼容（本模型本来就不用图邻居）')
     ap.add_argument('--emb', default=os.path.join(ROOT, 'ref-code/SLIM/data/gene_string_embeddings.v0.3.h5'))
     ap.add_argument('--data-dir', default=DATA_DIR)
+    ap.add_argument('--data-root', default=None,
+                    help='覆盖数据根目录（新数据集在 data_new/ 下）')
     args = ap.parse_args()
 
     subdir, display = DISPLAY[args.dataset]
+    root = args.data_root
+    if root is None:
+        root = os.path.join(ROOT, 'data_new') if args.dataset in (
+            'tian_crispri', 'tian_crispra', 'replogle_rpe1') else args.data_dir
     for seed in args.seeds:
-        h5 = os.path.join(args.data_dir, subdir, f'{args.dataset}_{seed}.h5ad')
+        h5 = os.path.join(root, subdir, f'{args.dataset}_{seed}.h5ad')
         if not os.path.exists(h5):
             h5 = os.path.join(args.data_dir, subdir, f'{args.dataset.lower()}_{seed}.h5ad')
         print(f'=== {display} seed{seed} ===', flush=True)
         ds = PertDataset(h5, seed=seed, device='cpu')
         model = RetrievalModel(ds, args.emb, k=args.knn_k, w_knn=args.knn_w,
                                lam=args.lam, use_ridge=not args.no_ridge,
-                               use_int=not args.no_interaction)
+                               use_int=not args.no_interaction, calib=args.calib)
         train_conds = set(np.unique(ds.conditions[ds.split_mask('train')]).tolist())
         test_conds = [c for c in np.unique(ds.conditions[ds.split_mask('test')]) if c != 'ctrl']
         rows_p, rows_g = [], []
