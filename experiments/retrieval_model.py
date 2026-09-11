@@ -147,18 +147,21 @@ class RetrievalModel:
 
     def _predict_all(self):
         d = {g: self._predict_gene(g) for g in range(self.N)}
-        # ── 幅度校准（可关）──────────────────────────────────────────────
-        # 检索得到的 Δ̂ 是已测响应的凸组合 → 幅度被平均化而偏小（实测 Norman/Tian 上
-        # 预测幅度 / 真值幅度 ≈ 0.6）。Pearson 类指标对尺度不敏感，但**质心判别**
-        # （centroid accuracy）对尺度极敏感：幅度偏小 → 预测质心离所有 GT 质心都远 → 全错。
-        # 校准系数只用**训练集已测单基因响应**的幅度统计，不接触测试集。
+        # ── 幅度校准（默认关，--calib 1 开）──────────────────────────────
+        # 检索得到的 Δ̂ 是已测响应的凸组合 → 幅度被平均化而偏小（实测 Tian 上
+        # 预测/真值幅度 ≈ 0.60）。Pearson 类指标对尺度不敏感，但**质心判别**
+        # (centroid accuracy) 对尺度极敏感：幅度偏小 → 预测质心离所有 GT 质心都远 → 全错。
+        #
+        # ⚠️ 校准目标必须用 |pert_centroid − ctrl_mean|（训练集"对照→扰动"的整体位移），
+        #    而非库内单基因 Δ 的平均幅度。后者在库很大时会过度放大
+        #    （Replogle: 库 |Δ|≈6 而测试集位移≈3 → 系数 1.98 → corr 0.445→0.378、质心全变差）。
+        #    目标量只用训练集估计，不接触测试集。
         if self.calib:
-            tgt = np.mean([np.linalg.norm(self.bank[g]) for g in self.meas])
-            cur = np.mean([np.linalg.norm(d[g]) for g in range(self.N)
-                           if g not in self.meas_set and np.linalg.norm(d[g]) > 1e-12]) \
-                if any(g not in self.meas_set for g in range(self.N)) else tgt
-            s = float(tgt / max(cur, 1e-12))
-            print(f'  幅度校准: 目标|Δ|={tgt:.4f} 当前|Δ|={cur:.4f} → 系数 {s:.3f}')
+            tgt = float(np.linalg.norm(self.pert - self.ctrl))
+            unseen = [g for g in range(self.N) if g not in self.meas_set]
+            cur = float(np.mean([np.linalg.norm(d[g]) for g in unseen])) if unseen else tgt
+            s = tgt / max(cur, 1e-12)
+            print(f'  幅度校准: 目标|pert-ctrl|={tgt:.4f} 未见基因|Δ̂|均值={cur:.4f} → 系数 {s:.3f}')
             d = {g: (v * s).astype(np.float32) for g, v in d.items()}
         return d
 
