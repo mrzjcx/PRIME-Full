@@ -1,0 +1,33 @@
+[PRIME-F] dataset=Adamson2016 seed=2 h5ad=/workspace/systema/data/adamson2016/adamson2016_2.h5ad
+  cells=65899 genes=5060 conds=82
+  train/val/test 条件: 55/6/21
+  边数: coexpr=932 ppi=279528 go_terms=4000
+  有单基因训练数据的基因: 54
+  参数量: 1,020,870
+  训练样本: 52593
+Epoch  1: loss=0.1004 val_corr=0.8368 (253s)
+Epoch  2: loss=0.0988 val_corr=0.8421 (252s)
+Epoch  3: loss=0.0988 val_corr=0.8450 (252s)
+Epoch  4: loss=0.0988 val_corr=0.8449 (252s)
+Epoch  5: loss=0.0987 val_corr=0.8436 (252s)
+Epoch  6: loss=0.0987 val_corr=0.8464 (252s)
+Epoch  7: loss=0.0986 val_corr=0.8474 (253s)
+Epoch  8: loss=0.0986 val_corr=0.8458 (252s)
+Epoch  9: loss=0.0986 val_corr=0.8466 (252s)
+Epoch 10: loss=0.0986 val_corr=0.8475 (252s)
+Epoch 11: loss=0.0986 val_corr=0.8484 (252s)
+Epoch 12: loss=0.0986 val_corr=0.8477 (252s)
+Epoch 13: loss=0.0986 val_corr=0.8467 (252s)
+Epoch 14: loss=0.0986 val_corr=0.8438 (252s)
+Epoch 15: loss=0.0986 val_corr=0.8472 (252s)
+Epoch 16: loss=0.0986 val_corr=0.8468 (252s)
+Epoch 17: loss=0.0986 val_corr=0.8475 (252s)
+Epoch 18: loss=0.0986 val_corr=0.8480 (252s)
+Epoch 19: loss=0.0986 val_corr=0.8479 (252s)
+Epoch 20: loss=0.0986 val_corr=0.8482 (252s)
+  最佳 val corr: 0.8484
+predict:   0%|          | 0/21 [00:00<?, ?it/s]predict:  10%|▉         | 2/21 [00:00<00:01, 11.49it/s]predict:  19%|█▉        | 4/21 [00:00<00:01, 11.86it/s]predict:  29%|██▊       | 6/21 [00:00<00:01, 11.98it/s]predict:  38%|███▊      | 8/21 [00:00<00:01, 12.02it/s]predict:  48%|████▊     | 10/21 [00:00<00:00, 12.10it/s]predict:  57%|█████▋    | 12/21 [00:00<00:00, 12.13it/s]predict:  67%|██████▋   | 14/21 [00:01<00:00, 12.17it/s]predict:  76%|███████▌  | 16/21 [00:01<00:00, 12.22it/s]predict:  86%|████████▌ | 18/21 [00:01<00:00, 12.22it/s]predict:  95%|█████████▌| 20/21 [00:01<00:00, 12.20it/s]predict: 100%|██████████| 21/21 [00:01<00:00, 12.12it/s]
+
+===== Adamson2016 seed=2 v23_ret =====
+    1-gene: n= 21  corr_all=0.7330  corr_all_allpert=-0.0855  corr_20de=0.7809  mse_20de=0.3258
+完成: Adamson2016_2_v23_ret
