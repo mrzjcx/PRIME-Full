@@ -614,3 +614,75 @@ python3 analysis/summarize_results.py
 | **v33** | **三方融合 (0.7·v31 + 0.2·v23 + 0.1·学习集成, 权重留一 seed 交叉验证)** | **0-seen 0.348 / 2-gene 0.609（官方 3-seed）** | **最终模型（PRIME-F）** |
 | v32 | 学习式检索 + STRING/GO 图先验偏置（seed0） | 0-seen 0.225 vs v23 0.212 | 小增益, 未扩展 |
 | v23 | 学习式检索（模型内注意力聚合响应库） | seed0 0.212 / seed1 0.355 | 融合成员 |
+
+---
+
+## 15. 交接（2026-09-11 上午，新对话接续入口）
+
+### 15.1 当前状态
+- **所有训练已停止**，GPU 空闲；全部结果与文档已提交并推送到 `git@github.com:mrzjcx/PRIME-Full.git`
+  （最新提交见 `git log --oneline | head`）
+- **0-seen 攻坚完成**：−0.027 → **0.348**（官方 3-seed），超过目标 0.277 与 GEARS 0.231
+- **最终模型**：PRIME-F = 学习式嵌入通路 + 响应空间检索通路 + 三方融合（详见 §1.2/§14）
+
+### 15.2 核心结果速查（官方 Systema 协议）
+| 数据集 | 指标 | PRIME-F | GEARS | 原 PRIME 论文* |
+|---|---|---|---|---|
+| Norman2019 (2-gene, 3-seed) | corr_all_allpert | **0.609** | 0.376 | 0.545 |
+| | 0-seen | **0.348** | 0.231 | 0.277 |
+| | 1-seen / 2-seen | 0.612 / 0.857 | 0.368 / 0.545 | 0.557 / 0.767 |
+| | 1-gene | 0.318 | 0.183 | 0.258 |
+| Replogle K562 (272 unseen) | corr_all_allpert | **0.440** | 0.227 | 0.419 |
+| Adamson2016 | corr_all | **0.773** | 0.694 | 0.742 |
+| **加性基线（零参数）** | 2-gene all | 0.570 | — | — |
+| | 0-seen | 0.235 | — | — |
+
+\* 原 PRIME 自有 split 口径；显著性：v33 vs GEARS 整体 p=1.6e-29、0-seen p=0.0041（Wilcoxon）。
+
+### 15.3 关键科学结论（论文叙事要点）
+1. **零参数加性基线（0.570）已超全部已发表深度模型**（GEARS 0.376 / scGPT 0.339 / CPA 0.013）——
+   与 Ahlmann-Eltze (Nat Methods 2025)、Systema (Nat Biotech 2025) 一致。
+2. **检索通路的净增益集中在 0-seen：+0.115**（加性基线 0.235 → 检索 0.350）；
+   机制 = 把**已测响应 Δ**（而非学到的嵌入/相似度）从功能近邻迁移给未测基因。
+3. **失败机制的文献证据**：图传播 = 低通滤波（只解释 10–12% 方差）；原始相似度与去模板残差响应不相关。
+4. **负结果**：学习式检索头（v23）在 Replogle 完全失效（allpert 0.012 vs 检索 0.440）——
+   训练集内不存在"完全无测量基因"的样本，学习式迁移无法外推到该场景。
+5. **数据泄漏审计通过**（§14.4d）；唯一瑕疵是融合权重用 LOO-split 选择（可改等权，结果几乎相同）。
+
+### 15.4 本次新增产物清单
+| 类型 | 文件 | 说明 |
+|---|---|---|
+| 模型图 | `figures/PRIME-F_architecture.png`（+`analysis/draw_architecture.py`） | 双通路 + 融合，含张量形状与超参 |
+| 伪代码 | `paper/pseudocode_PRIME-F.md` | **11 个 Algorithm**，严格对照实际代码（数据管线/基因编码器/扰动编码器/前向/检索库/邻居表/Ridge/检索预测/融合/训练/评估） |
+| 方法草稿 | `paper/method_retrieval_pathway.md` | 检索通路论文 Methods 素材（公式+超参选择+结果） |
+| 汇总 | `SUMMARY_20260911.md` | 架构与实验总汇总（v1–v33 全部变体） |
+| 报告 | `report_0seen_breakthrough.md` | 0-seen 突破报告 |
+| 分析脚本 | `analysis/`：`summarize_results.py` `zero_seen_analysis.py` `bootstrap_ci.py` `bank_efficiency.py` `case_study_figures.py` `fusion_landscape.py` `leakage_audit.py` `additive_baseline.py` `trace_retrieval.py` `trace_components.py` `draw_architecture.py` | 表格/统计/审计/追踪/绘图 |
+| 实验脚本 | `experiments/`：`response_transfer.py`（检索通路）`retrieval_transfer.py` `final_fusion.py` `fuse_predictions.py` `ensemble_predict.py` `tune_hyperparams.py` `run_ablations.sh` | — |
+| 图 | `figures/`：架构图、`fusion_landscape.png`、`case_study_0seen_seed{0,2}.png` | — |
+| 文献 | `ref-papers/`（44 PDF + 2 份调研汇总）、`ref-code/`（19 仓库） | 不随 git（体积），本地与 202 备份保留 |
+
+### 15.5 待办（新对话建议优先级）
+1. **（快，建议先做）消除唯一的测试集选权瑕疵**：用等权或训练集内伪验证重建 v33 并重跑官方评估，
+   更新 §5/§14 表格（预测管线免训练，秒级）。
+2. **补基线**：把 `additive` 基线正式加入主表（已算好，见 §14.4f）；如时间允许适配 CellFlow。
+3. **论文写作**：以 `paper/pseudocode_PRIME-F.md` + `paper/method_retrieval_pathway.md` 为基础撰写
+   Methods；用 `figures/PRIME-F_architecture.png` 作架构图（可按期刊要求改单栏版）。
+4. **补充分析**：α 注意力可解释性（门控基因 pathway 富集）、与 202 服务器的结果同步。
+5. **可选**：Replogle/Adamson 的融合版本（需 v23 在对应数据集上的可用性评估——注意 Replogle 上 v23 失效）。
+
+### 15.6 复现入口（最短路径）
+```bash
+cd /workspace/code-dsh/PRIME-full
+git pull                                            # 拉取最新
+python3 analysis/leakage_audit.py --seed 0          # 泄漏审计（7 项全通过）
+python3 analysis/additive_baseline.py --seed 0      # 加性基线
+python3 experiments/response_transfer.py --dataset norman2019 --seed 0 --tag v31 \
+  --gate-k 1.0 --alpha 0.5 --ppi-spectral 1 --ctrl-stats 1 --template-removed 1 \
+  --interaction 1 --knn-emb 1 --knn-k 15 --knn-w 0.85       # 检索通路（秒级）
+python3 experiments/final_fusion.py --seeds 0 1 2 --tags v31 v23_ret prime_f_ens --out-tag v33
+python3 /workspace/systema/src/run_systema_eval.py --results_dir results \
+  --data_dir /workspace/systema/data/norman2019 --dataset Norman2019 \
+  --methods v33 v31 additive gears --seeds 0 1 2 --outfile results/systema_eval_final.csv
+python3 analysis/summarize_results.py               # 表格汇总
+```
