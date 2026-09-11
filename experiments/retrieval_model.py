@@ -147,7 +147,7 @@ class RetrievalModel:
 
     def _predict_all(self):
         d = {g: self._predict_gene(g) for g in range(self.N)}
-        # ── 幅度校准（默认关，--calib 1 开）──────────────────────────────
+        # ── 幅度校准（默认**开**，--calib 0 关）──────────────────────────
         # 检索得到的 Δ̂ 是已测响应的凸组合 → 幅度被平均化而偏小（实测 Tian 上
         # 预测/真值幅度 ≈ 0.60）。Pearson 类指标对尺度不敏感，但**质心判别**
         # (centroid accuracy) 对尺度极敏感：幅度偏小 → 预测质心离所有 GT 质心都远 → 全错。
@@ -186,7 +186,8 @@ def main():
     ap.add_argument('--no-ridge', action='store_true')
     ap.add_argument('--no-interaction', action='store_true')
     ap.add_argument('--calib', type=int, default=1,
-                    help='幅度校准: 用训练集已测 Δ 的平均幅度重标定预测幅度（1=开）')
+                    help='幅度校准（默认开）: 让未见基因 Δ̂ 的平均幅度对齐训练集 |O_pert − μ_ctrl|。'
+                         '关掉后 Pearson 类指标略高、但质心判别会崩（详见 PRUNE_REPORT/NEW_DATASETS_REPORT）')
     ap.add_argument('--no-graph', action='store_true',
                     help='保留参数以保持 CLI 兼容（本模型本来就不用图邻居）')
     ap.add_argument('--emb', default=os.path.join(ROOT, 'ref-code/SLIM/data/gene_string_embeddings.v0.3.h5'))
