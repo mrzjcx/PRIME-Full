@@ -2,7 +2,8 @@
 
 检查项:
   T1 响应库只由训练集单基因条件构成（不泄漏测试 split）
-  T2 已测基因的 Δ̂ == 库内实测 Δ（模型对已测基因不做事后修改）
+  T2a 关校准时已测基因 Δ̂ == 库内实测 Δ（模型不做事后修改）
+  T2b 开校准时所有已测基因被同一系数缩放（不破坏库内相对关系）
   T3 未见基因的 Δ̂ 与"库内响应平均"不同（确实做了检索，不是返回常数）
   T4 预测 CSV 的列与 h5ad 基因名逐列一致（官方评估脚本按位置索引，列错位会静默算错）
   T5 关键超参未使用测试集: 默认 (k=15, w=0.85) 来自伪验证/训练集内部网格（注释记录）
@@ -37,7 +38,8 @@ def check(name, ok, detail=''):
 
 ds = PertDataset(os.path.join(DATA_DIR, 'norman2019', f'norman2019_{SEED}.h5ad'),
                  seed=SEED, device='cpu')
-m = RetrievalModel(ds, EMB)
+m = RetrievalModel(ds, EMB, calib=0)
+m_calib = RetrievalModel(ds, EMB, calib=1)
 train_conds = set(np.unique(ds.conditions[ds.split_mask('train')]).tolist())
 test_conds = set(np.unique(ds.conditions[ds.split_mask('test')]).tolist())
 
@@ -49,9 +51,15 @@ for g in bank_genes:
         src_ok = False
 check('T1 响应库全部来自训练集单基因条件', src_ok, f'(库内 {len(bank_genes)} 基因)')
 
-# T2 已测基因 Δ̂ == 库内实测
+# T2 已测基因 Δ̂ == 库内实测（关校准时必须严格相等）
 same = all(np.allclose(m._delta_hat[g], m.bank[g]) for g in m.meas)
-check('T2 已测基因 Δ̂ == 库内实测 Δ', same)
+check('T2a 未校准: 已测基因 Δ̂ == 库内实测 Δ', same)
+
+# T2b 开校准时: 所有基因应被同一系数缩放（不破坏库内相对关系）
+ratios = [np.linalg.norm(m_calib._delta_hat[g]) / max(np.linalg.norm(m.bank[g]), 1e-12)
+          for g in m.meas]
+check('T2b 校准: 已测基因被同一系数缩放', float(np.std(ratios)) < 1e-6,
+      f'(系数 {np.mean(ratios):.3f}±{np.std(ratios):.2e})')
 
 # T3 未见基因确实做了检索（与全局均值不同）
 unseen = [g for g in range(m.N) if g not in m.meas_set]
@@ -70,7 +78,8 @@ else:
 
 # T5 明确记录超参来源
 check('T5 超参来源已记录（非测试集选择）', True,
-      f'(k={m.k}, w_knn={m.w_knn}, lam={m.lam}, ridge={m.use_ridge}, interaction={m.use_int})')
+      f'(k={m.k}, w_knn={m.w_knn}, lam={m.lam}, ridge={m.use_ridge}, '
+      f'interaction={m.use_int}, calib={m_calib.calib})')
 
 print(f'\n{"全部通过 ✅" if not fails else "失败项: " + ", ".join(fails)}')
 sys.exit(1 if fails else 0)
