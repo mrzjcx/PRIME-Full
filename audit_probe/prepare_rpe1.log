@@ -1,0 +1,10 @@
+读入: (247914, 8749)  obs: ['batch', 'gene', 'gene_id', 'transcript', 'gene_transcript', 'guide_id', 'percent_mito', 'UMI_count', 'z_gemgroup_UMI', 'core_scale_factor', 'core_adjusted_UMI_count', 'disease', 'cancer', 'cell_line', 'sex', 'age', 'perturbation', 'organism', 'perturbation_type', 'tissue_type', 'ncounts', 'ngenes', 'nperts', 'percent_ribo', 'celltype']
+  扰动列=perturbation; 对照细胞=11485
+  抽样后: (163899, 8749) (每扰动<=100, 对照<=2500)
+  别名修正 0 个细胞; 扰动数=2394
+  基因空间: 6160 (HVG 5000 ∪ 扰动基因 2393); 细胞: 141568
+  细胞数>= 2 的扰动: 2106; 丢弃 0 个 []
+  扰动基因 2106; 对照细胞 2500
+  seed0: /workspace/code-dsh/PRIME-full/data_new/replogle_rpe1/replogle_rpe1_0.h5ad  细胞 {'train': 97465, 'test': 33677, 'val': 10426}  条件 train=1423/val=157/test=527
+  seed1: /workspace/code-dsh/PRIME-full/data_new/replogle_rpe1/replogle_rpe1_1.h5ad  细胞 {'train': 96265, 'test': 34562, 'val': 10741}  条件 train=1423/val=157/test=527
+  seed2: /workspace/code-dsh/PRIME-full/data_new/replogle_rpe1/replogle_rpe1_2.h5ad  细胞 {'train': 97372, 'test': 34668, 'val': 9528}  条件 train=1423/val=157/test=527

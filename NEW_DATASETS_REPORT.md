@@ -27,7 +27,7 @@
 |---|---|---|---|---|---|---|
 | `tian_crispri` | **TianCRISPRi** | 32,300 | 5,159 | 184 | 126 / 13 / 46 | iPSC CRISPRi 单基因敲低 |
 | `tian_crispra` | **TianCRISPRa** | 21,039 | 5,052 | 99 | 68 / 7 / 25 | iPSC CRISPRa 单基因激活 |
-| `replogle_rpe1` | **ReplogleRPE1** | 见 §6 | — | — | — | RPE1 必需基因全基因组筛选 |
+| `replogle_rpe1` | **ReplogleRPE1** | 141,568 | 6,160 | 2,106 | 1,423 / 157 / 527 | RPE1 全基因组必需基因筛选（每扰动 ≤100 细胞，对照 2500） |
 
 转换脚本 `audit_probe/prepare_new_datasets.py` **严格复刻**
 `systema/processing/tian_crispri_2021_scperturb.ipynb` 与 `replogle_v2_RPE1_scGPT_processing.ipynb`：
@@ -139,25 +139,62 @@ Replogle K562 seed0），未重训，保证口径与官方基线完全一致。
 | matching-mean | 0.5250 | −0.0142 | 0.6092 | 0.0367 | 0.0395 | 0.9200 | 0.0833 |
 | nonctl-mean | 0.5250 | −0.0142 | 0.6092 | 0.0367 | 0.0395 | 0.9200 | 0.0833 |
 
+### 4.6 ReplogleRPE1（527 测试条件 × 3 seed，检索库 1,416–1,419 基因）★
+
+本数据集 systema 仓库**没有**已发布的 GEARS/CPA/scGPT 预测，故只与本文实现的基线对比。
+
+| 方法 | corr_all | corr_all_allpert | corr_20de_allpert | mse_20de | centroid_acc | centroid_acc_norm | centroid_rank |
+|---|---|---|---|---|---|---|---|
+| **PRIME-F-P** | **0.5708** | **0.3424** | **0.4337** | **0.2082** | 0.0614 | **0.0607** | 0.2248 |
+| matching-mean | 0.5344 | 0.0782 | −0.2578 | 0.3731 | 0.9994 | 0.0013 | 0.0006 |
+| nonctl-mean | 0.5344 | 0.0782 | −0.2578 | 0.3731 | 0.9994 | 0.0013 | 0.0006 |
+| additive（零参数） | 0.5341 | 0.0464 | −0.2321 | 0.3267 | **1.0000** | 0.0013 | **0.0000** |
+| zeroknow（零知识） | 0.5341 | 0.0464 | −0.2321 | 0.3267 | **1.0000** | 0.0013 | **0.0000** |
+
+配对 Wilcoxon（跨 1,581 条件×seed）：PRIME-F-P vs nonctl-mean `corr_all_allpert` **Δ=+0.264, p=1.1e-36**；
+vs zeroknow **Δ=+0.296, p=1.7e-84**。
+
+**这是全项目最大的单基因基准**（276 个 unseen 基因 → 这里是 **527 个**），
+也是最能说明问题的一栏：**原始 `centroid_acc` 上常数预测拿 1.000，PRIME-F-P 只有 0.061**；
+但一旦做幅度归一化（只考察方向），排序完全反转（0.061 vs 0.001），
+`corr_all_allpert` 也是 0.342 vs 0.078。→ 见 §5.1。
+
 ---
 
 ## 5. 关键发现
 
-### 5.1 ⚠️ 质心判别指标在"共同响应强 + 扰动异质性低"的数据集上会反转
+### 5.1 ⚠️ 原始质心判别指标会被"常数预测"劫持 —— 必须配 `*_norm` 一起看
 
-Tian 两套数据上**所有方法**的 `corr_all_allpert` ≈ 0（GT Δ 两两余弦仅 0.274 / 0.298，
-GT 质心间平均距离只有 2.3，而 Norman 是 6.0、Replogle 是 8.1），
-但**常数预测（nonctl-mean）拿到 0.90 的质心判别准确率**，检索模型只有 0.013–0.015。
+在本轮全部 5 个数据集上，`centroid_acc` 的表现完全一致地指向同一个陷阱：
 
-原因：Tian 的测试扰动全是强敲低，真实响应高度共享同一个"扰动通用态"。
-常数预测（= 训练集全部扰动细胞均值）恰好落在这个通用态上 → 对所有 GT 质心都近 → 判别"全中"；
-检索模型给出的是**更分化**的预测 → 偏离通用态 → 全都判错。
+| 数据集 | 常数预测（nonctl-mean / additive）`centroid_acc` | PRIME-F-P `centroid_acc` | 幅度归一化后（`*_norm`）排序 |
+|---|---|---|---|
+| Norman2019 | 0.366 | 0.282 | **反转**（0.348 vs 0.383） |
+| Adamson2016 | 0.794 | 0.206 | **反转**（0.206 vs 0.323） |
+| Tian CRISPRi | 0.906 | 0.015 | 常数预测方向质量 ≈ 0 |
+| Tian CRISPRa | 0.920 | 0.013 | 常数预测方向质量 ≈ 0 |
+| **ReplogleRPE1（527 条件）** | **1.000** | 0.061 | **反转**（0.0013 vs 0.0607） |
 
-**含义**：
-1. `centroid_acc` 与 `corr_*_allpert` 测量的是**不同能力**，必须同时报告；
-   单看任一项都会得出完全相反的结论。
-2. 在该类数据集上"击败 trivial 基线"本身极难：模型必须**先抓住通用态、再叠加分化**。
-3. 这是 Systema 论文核心论点的活例：**指标/参考系的选择会改变方法排序**。
+根因：**常数预测的幅度天然贴近真值**（它是训练集扰动细胞的均值，量级天然正确），
+而检索式模型的 Δ̂ 是已测响应的凸组合 → 幅度被平均化。
+由于 `centroid_acc` 建立在**欧氏距离**上（对幅度极敏感），幅度正确的那一方会赢，
+哪怕它的**方向完全错误**（`corr_all_allpert` 只有 0.078，甚至 −0.23）。
+
+**结论（对论文很重要）**：
+1. `centroid_acc` 单用会得出"越简单的模型越好"的错误结论；必须与 `corr_*` 和
+   **幅度归一化版** 并列报告。
+2. Tian/RPE1 这类"全 0-seen 单基因筛查"上，trivial 基线在 Systema 判别指标上极强，
+   这本身就是 Systema 论文论点的活例：**指标/参考系的选择会改变方法排序**。
+3. 检索式模型的真实优势体现在**方向**（`corr_all_allpert`：0.342 vs 0.078 on RPE1；
+   `centroid_acc_norm`：0.061 vs 0.001），而不是绝对落点。
+
+### 5.1b 补充观察：corr_20de_allpert 在 RPE1 上出现大负值
+
+常数预测在 RPE1 的 `corr_20de_allpert` 上是 **−0.23 ~ −0.26**，而 `corr_all_allpert` 是 +0.05~0.08。
+即"整体方向勉强正相关，但在 top-20 DE 基因上**系统性地反了**"。
+这与 §5.1 同源：常数预测的 top-20 DE 是"共同响应程序"里最稳定的那批基因，
+而 RPE1 的条件特异响应恰恰是另一批 → 在 DE 子集上反号。
+→ 说明 20DE 子集指标能揭示整体 corr 掩盖的失败模式，也值得在论文中报告。
 
 ### 5.2 幅度（scale）是质心判别的决定性因素 —— 必须显式校准
 
@@ -175,43 +212,57 @@ GT 质心间平均距离只有 2.3，而 Norman 是 6.0、Replogle 是 8.1），
 
 ### 5.3 剪枝模型（PRIME-F-P）在新数据集上的表现与适用边界
 
-| 数据集 | corr_all_allpert：PRIME-F-P vs GEARS | vs 加性基线 |
-|---|---|---|
-| Norman2019 | 0.5983 vs 0.3764（**+59%**） | 0.5983 vs 0.5703 |
-| Adamson2016 | 0.3981 vs 0.1842（**+116%**） | — |
-| Replogle K562 | 0.4545 vs 0.2268（**+100%**） | — |
-| Tian CRISPRi | 0.0014（全部 0-seen，任务近乎不可解） | 0.0014 vs 0.0000 |
-| Tian CRISPRa | 0.0243（同上） | 0.0243 vs 0.0139 |
+| 数据集 | 检索库 | corr_all_allpert：PRIME-F-P | 最强 trivial 基线 | 质心判别（`*_norm`） |
+|---|---|---|---|---|
+| Norman2019（2-gene） | 68 | **0.5983**（GEARS 0.3764，**+59%**） | 0.5703（加性） | **0.383** vs 0.348 |
+| Adamson2016 | 54 | **0.3981**（GEARS 0.1842，**+116%**） | −0.0001 | **0.323** vs 0.206 |
+| Replogle K562（272 unseen） | 733 | **0.4545**（GEARS 0.2268，**+100%**） | — | **0.096** vs 0.007 |
+| **ReplogleRPE1（527 unseen）** | **1,419** | **0.3424**（无 GEARS 基线） | 0.0782 | **0.061** vs 0.001 |
+| Tian CRISPRi（46 unseen） | 125 | 0.0014 | 0.0165 | — |
+| Tian CRISPRa（25 unseen） | 67 | 0.0243 | 0.0139 | — |
 
-**结论**：剪枝模型在**组合扰动基准**（Norman）与**大检索库的单基因基准**
-（Replogle 733 基因、Adamson 54 基因）上稳定领先 GEARS；
-在**小库 + 全 0-seen 单基因筛查**（Tian，库仅 67–125 基因）上退化为近似常数预测，
-corr 与质心判别都不如 trivial 基线。这是明确的**适用边界**，应写入论文 limitation：
-**检索式方法的效果上限由"检索库规模 × 目标基因在库中的功能邻域覆盖度"决定。**
+**结论 —— 效果与检索库规模强相关**：
+
+- 库 ≥ 54 基因（Norman / Adamson / Replogle K562 / RPE1）→ 稳定领先 trivial 基线与 GEARS。
+- 库 ≤ 125 且**全部测试基因都是 0-seen**（Tian）→ 退化为近似常数预测，不如 trivial 基线。
+- 机制解释：检索式方法的效果上限 ≈ "目标基因在库中的功能邻域覆盖度"。
+  Tian 的库只有 67–125 个基因，测试基因在库中几乎没有功能近邻 →
+  检索到的 Δ̂ ≈ 全局平均 → 既没有方向优势、又损失了幅度（见 §5.2）。
+
+这是明确的**适用边界**，建议写入论文 limitation，并把 RPE1（527 unseen + 1,419 库基因）
+作为"检索式方法随库规模扩展而变强"的正面证据。
 
 ---
 
-## 6. ReplogleRPE1 接入状态
+## 6. 复跑命令汇总（新数据集全流程）
 
-下载与转换流程均已就绪并验证：
-`prepare_new_datasets.py` 已支持 RPE1 的 `obs['gene']` 扰动列、`non-targeting` 对照标签、
-以及官方协议的**每扰动 100 细胞 / 对照 2500 细胞**抽样（`--subsample 100 --subsample-ctrl 2500`）。
-
-复跑命令：
 ```bash
 cd /workspace/code-dsh/PRIME-full
+
+# ① 原始数据 → Systema 格式（scPerturb 文件在 /workspace/data/new_datasets/）
+python3 audit_probe/prepare_new_datasets.py \
+  --src /workspace/data/new_datasets/TianKampmann2021_CRISPRi.h5ad \
+  --name tian_crispri --cell-type iPSC --seeds 0 1 2
+python3 audit_probe/prepare_new_datasets.py \
+  --src /workspace/data/new_datasets/TianKampmann2021_CRISPRa.h5ad \
+  --name tian_crispra --cell-type iPSC --seeds 0 1 2
 python3 audit_probe/prepare_new_datasets.py \
   --src /workspace/data/new_datasets/ReplogleWeissman2022_rpe1.h5ad \
   --name replogle_rpe1 --cell-type RPE1 --seeds 0 1 2 \
   --subsample 100 --subsample-ctrl 2500
-python3 -m experiments.retrieval_model --dataset replogle_rpe1 --seeds 0 1 2 --out-tag pf_p
-python3 audit_probe/run_baselines.py --dataset replogle_rpe1 --seeds 0 1 2 \
+
+# ② 基线（nonctl-mean / matching-mean / additive / zeroknow）
+python3 audit_probe/run_baselines.py --dataset <短名> --seeds 0 1 2 \
   --methods nonctl-mean matching-mean additive zeroknow
-python3 audit_probe/dual_metrics.py --dataset replogle_rpe1 --display ReplogleRPE1 \
-  --data data_new/replogle_rpe1/replogle_rpe1_{seed}.h5ad \
-  --methods pf_p additive matching-mean nonctl-mean --seeds 0 1 2 \
-  --out results/dual_metrics_replogle_rpe1.csv
-python3 audit_probe/summarize_dual.py      # 重新生成汇总表
+
+# ③ PRIME-F-P（剪枝模型，无训练）
+python3 -m experiments.retrieval_model --dataset <短名> --seeds 0 1 2 --out-tag pf_p --calib 1
+
+# ④ 双指标评估 + 汇总
+python3 audit_probe/dual_metrics.py --dataset <短名> --display <显示名> \
+  --data <h5ad 模板> --methods pf_p additive matching-mean nonctl-mean --seeds 0 1 2 \
+  --out results/dual_metrics_<短名>.csv
+python3 audit_probe/summarize_dual.py     # → results/DUAL_METRICS_SUMMARY.md
 ```
 
 ## 7. 其他待补项

@@ -1,0 +1,24 @@
+  seed0: 527 测试条件, 5 方法
+  seed1: 527 测试条件, 5 方法
+  seed2: 527 测试条件, 5 方法
+
+原始逐条件结果: results/dual_metrics_replogle_rpe1.csv (7905 行)
+
+===== 1-gene（n=7905）=====
+               corr_all  corr_all_allpert  corr_20de  corr_20de_allpert  mse_20de  centroid_acc  centroid_rank  centroid_acc_norm  centroid_rank_norm     n
+method                                                                                                                                                     
+additive         0.5341            0.0464     0.6398            -0.2321    0.3267        1.0000         0.0000             0.0013              0.3310  1581
+matching-mean    0.5344            0.0782     0.6452            -0.2578    0.3731        0.9994         0.0006             0.0013              0.3334  1581
+nonctl-mean      0.5344            0.0782     0.6452            -0.2578    0.3731        0.9994         0.0006             0.0013              0.3334  1581
+pf_p             0.5708            0.3424     0.7121             0.4337    0.2082        0.0614         0.2248             0.0607              0.1544  1581
+zeroknow         0.5341            0.0464     0.6398            -0.2321    0.3267        1.0000         0.0000             0.0013              0.3310  1581
+
+===== 配对 Wilcoxon（基准 = pf_p, 指标 corr_all_allpert）=====
+  pf_p vs additive         [all   ] n=1581 Δ=+0.2959 p=1.69e-84
+  pf_p vs additive         [0-seen] n=1581 Δ=+0.2959 p=1.69e-84
+  pf_p vs matching-mean    [all   ] n=1581 Δ=+0.2641 p=1.08e-36
+  pf_p vs matching-mean    [0-seen] n=1581 Δ=+0.2641 p=1.08e-36
+  pf_p vs nonctl-mean      [all   ] n=1581 Δ=+0.2641 p=1.08e-36
+  pf_p vs nonctl-mean      [0-seen] n=1581 Δ=+0.2641 p=1.08e-36
+  pf_p vs zeroknow         [all   ] n=1581 Δ=+0.2959 p=1.69e-84
+  pf_p vs zeroknow         [0-seen] n=1581 Δ=+0.2959 p=1.69e-84

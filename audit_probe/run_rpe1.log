@@ -1,0 +1,10 @@
+### PRIME-F-P
+  幅度校准: 目标|pert-ctrl|=5.8368 未见基因|Δ̂|均值=5.2510 → 系数 1.112
+  写出 ReplogleRPE1_0_pf_p_post-{pred,gt}.csv (527 条件, 库内已测基因 1416)
+  幅度校准: 目标|pert-ctrl|=5.8112 未见基因|Δ̂|均值=5.7068 → 系数 1.018
+  写出 ReplogleRPE1_1_pf_p_post-{pred,gt}.csv (527 条件, 库内已测基因 1417)
+  幅度校准: 目标|pert-ctrl|=5.8135 未见基因|Δ̂|均值=5.6242 → 系数 1.034
+  写出 ReplogleRPE1_2_pf_p_post-{pred,gt}.csv (527 条件, 库内已测基因 1419)
+### 基线
+=== ReplogleRPE1 seed2: 141568 细胞, 6160 基因, 测试条件 527, 单基因库 1419 ===
+  已写出: ReplogleRPE1_2_nonctl-mean_post-{pred,gt}.csv, ReplogleRPE1_2_matching-mean_post-{pred,gt}.csv, ReplogleRPE1_2_additive_post-{pred,gt}.csv, ReplogleRPE1_2_zeroknow_post-{pred,gt}.csv
