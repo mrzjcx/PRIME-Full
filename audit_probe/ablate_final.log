@@ -1,0 +1,117 @@
+  STRING 嵌入: 命中 2583/5045
+  幅度校准: 目标|pert-ctrl|=2.1959 未见基因|Δ̂|均值=3.1326 → 系数 0.701
+norman2019 s0 full       all=0.4867 0seen=0.3130 cacc=0.214
+  STRING 嵌入: 命中 2583/5045
+norman2019 s0 no_calib   all=0.4919 0seen=0.3040 cacc=0.248
+  STRING 嵌入: 命中 2583/5045
+  幅度校准: 目标|pert-ctrl|=2.1959 未见基因|Δ̂|均值=3.1326 → 系数 0.701
+norman2019 s0 no_inter   all=0.4867 0seen=0.3130 cacc=0.214
+  STRING 嵌入: 命中 2583/5045
+  幅度校准: 目标|pert-ctrl|=2.1959 未见基因|Δ̂|均值=2.6006 → 系数 0.844
+norman2019 s0 no_ridge   all=0.4897 0seen=0.2959 cacc=0.274
+  STRING 嵌入: 命中 2583/5045
+  幅度校准: 目标|pert-ctrl|=2.1959 未见基因|Δ̂|均值=2.6006 → 系数 0.844
+norman2019 s0 minimal    all=0.4897 0seen=0.2959 cacc=0.274
+  STRING 嵌入: 命中 2583/5045
+  幅度校准: 目标|pert-ctrl|=2.1959 未见基因|Δ̂|均值=3.0596 → 系数 0.718
+norman2019 s0 w_knn=1.0  all=0.4853 0seen=0.2959 cacc=0.239
+  STRING 嵌入: 命中 2583/5045
+  幅度校准: 目标|pert-ctrl|=2.1959 未见基因|Δ̂|均值=4.0227 → 系数 0.546
+norman2019 s0 w_knn=0.5  all=0.3849 0seen=0.2332 cacc=0.188
+  STRING 嵌入: 命中 2583/5045
+  幅度校准: 目标|pert-ctrl|=2.1959 未见基因|Δ̂|均值=3.1597 → 系数 0.695
+norman2019 s0 knn=8      all=0.4829 0seen=0.3123 cacc=0.222
+  STRING 嵌入: 命中 2583/5045
+  幅度校准: 目标|pert-ctrl|=2.1643 未见基因|Δ̂|均值=2.4873 → 系数 0.870
+norman2019 s1 full       all=0.4785 0seen=0.3024 cacc=0.234
+  STRING 嵌入: 命中 2583/5045
+norman2019 s1 no_calib   all=0.4833 0seen=0.3075 cacc=0.271
+  STRING 嵌入: 命中 2583/5045
+  幅度校准: 目标|pert-ctrl|=2.1643 未见基因|Δ̂|均值=2.4873 → 系数 0.870
+norman2019 s1 no_inter   all=0.4785 0seen=0.3024 cacc=0.234
+  STRING 嵌入: 命中 2583/5045
+  幅度校准: 目标|pert-ctrl|=2.1643 未见基因|Δ̂|均值=1.9312 → 系数 1.121
+norman2019 s1 no_ridge   all=0.4807 0seen=0.2880 cacc=0.243
+  STRING 嵌入: 命中 2583/5045
+  幅度校准: 目标|pert-ctrl|=2.1643 未见基因|Δ̂|均值=1.9312 → 系数 1.121
+norman2019 s1 minimal    all=0.4807 0seen=0.2880 cacc=0.243
+  STRING 嵌入: 命中 2583/5045
+  幅度校准: 目标|pert-ctrl|=2.1643 未见基因|Δ̂|均值=2.2720 → 系数 0.953
+norman2019 s1 w_knn=1.0  all=0.4790 0seen=0.2880 cacc=0.224
+  STRING 嵌入: 命中 2583/5045
+  幅度校准: 目标|pert-ctrl|=2.1643 未见基因|Δ̂|均值=3.5617 → 系数 0.608
+norman2019 s1 w_knn=0.5  all=0.4064 0seen=0.2548 cacc=0.178
+  STRING 嵌入: 命中 2583/5045
+  幅度校准: 目标|pert-ctrl|=2.1643 未见基因|Δ̂|均值=2.5231 → 系数 0.858
+norman2019 s1 knn=8      all=0.4798 0seen=0.3065 cacc=0.252
+  STRING 嵌入: 命中 2583/5045
+  幅度校准: 目标|pert-ctrl|=2.2141 未见基因|Δ̂|均值=3.0125 → 系数 0.735
+norman2019 s2 full       all=0.5392 0seen=0.3396 cacc=0.291
+  STRING 嵌入: 命中 2583/5045
+norman2019 s2 no_calib   all=0.5264 0seen=0.3068 cacc=0.265
+  STRING 嵌入: 命中 2583/5045
+  幅度校准: 目标|pert-ctrl|=2.2141 未见基因|Δ̂|均值=3.0125 → 系数 0.735
+norman2019 s2 no_inter   all=0.5392 0seen=0.3396 cacc=0.291
+  STRING 嵌入: 命中 2583/5045
+  幅度校准: 目标|pert-ctrl|=2.2141 未见基因|Δ̂|均值=2.5100 → 系数 0.882
+norman2019 s2 no_ridge   all=0.5324 0seen=0.3222 cacc=0.316
+  STRING 嵌入: 命中 2583/5045
+  幅度校准: 目标|pert-ctrl|=2.2141 未见基因|Δ̂|均值=2.5100 → 系数 0.882
+norman2019 s2 minimal    all=0.5324 0seen=0.3222 cacc=0.316
+  STRING 嵌入: 命中 2583/5045
+  幅度校准: 目标|pert-ctrl|=2.2141 未见基因|Δ̂|均值=2.9529 → 系数 0.750
+norman2019 s2 w_knn=1.0  all=0.5292 0seen=0.3222 cacc=0.299
+  STRING 嵌入: 命中 2583/5045
+  幅度校准: 目标|pert-ctrl|=2.2141 未见基因|Δ̂|均值=3.8054 → 系数 0.582
+norman2019 s2 w_knn=0.5  all=0.4936 0seen=0.3122 cacc=0.256
+  STRING 嵌入: 命中 2583/5045
+  幅度校准: 目标|pert-ctrl|=2.2141 未见基因|Δ̂|均值=3.0429 → 系数 0.728
+norman2019 s2 knn=8      all=0.5377 0seen=0.3419 cacc=0.282
+  [扩展基因空间] +675 个非 HVG 扰动基因
+  STRING 嵌入: 命中 5535/5675
+  幅度校准: 目标|pert-ctrl|=2.4742 未见基因|Δ̂|均值=3.0053 → 系数 0.823
+reploglek562 s0 full       all=0.4545 0seen=0.4545 cacc=0.096
+  STRING 嵌入: 命中 5535/5675
+reploglek562 s0 no_calib   all=0.4449 0seen=0.4449 cacc=0.107
+  STRING 嵌入: 命中 5535/5675
+  幅度校准: 目标|pert-ctrl|=2.4742 未见基因|Δ̂|均值=3.0053 → 系数 0.823
+reploglek562 s0 no_inter   all=0.4545 0seen=0.4545 cacc=0.096
+  STRING 嵌入: 命中 5535/5675
+  幅度校准: 目标|pert-ctrl|=2.4742 未见基因|Δ̂|均值=2.5699 → 系数 0.963
+reploglek562 s0 no_ridge   all=0.4521 0seen=0.4521 cacc=0.103
+  STRING 嵌入: 命中 5535/5675
+  幅度校准: 目标|pert-ctrl|=2.4742 未见基因|Δ̂|均值=2.5699 → 系数 0.963
+reploglek562 s0 minimal    all=0.4521 0seen=0.4521 cacc=0.103
+  STRING 嵌入: 命中 5535/5675
+  幅度校准: 目标|pert-ctrl|=2.4742 未见基因|Δ̂|均值=3.0234 → 系数 0.818
+reploglek562 s0 w_knn=1.0  all=0.4521 0seen=0.4521 cacc=0.114
+  STRING 嵌入: 命中 5535/5675
+  幅度校准: 目标|pert-ctrl|=2.4742 未见基因|Δ̂|均值=3.2828 → 系数 0.754
+reploglek562 s0 w_knn=0.5  all=0.4458 0seen=0.4458 cacc=0.107
+  STRING 嵌入: 命中 5535/5675
+  幅度校准: 目标|pert-ctrl|=2.4742 未见基因|Δ̂|均值=3.1378 → 系数 0.789
+reploglek562 s0 knn=8      all=0.4568 0seen=0.4568 cacc=0.092
+
+===== 汇总（跨 seed 平均）=====
+--- norman2019 ---
+           two_gene_all  zero_seen  one_seen  two_seen  centroid_acc
+variant                                                             
+full             0.5014     0.3183    0.5941    0.8560        0.2460
+knn=8            0.5001     0.3202    0.5892    0.8552        0.2522
+minimal          0.5009     0.3020    0.6086    0.8647        0.2776
+no_calib         0.5005     0.3061    0.6025    0.8653        0.2613
+no_inter         0.5014     0.3183    0.5941    0.8560        0.2460
+no_ridge         0.5009     0.3020    0.6086    0.8647        0.2776
+w_knn=0.5        0.4283     0.2667    0.4878    0.8149        0.2073
+w_knn=1.0        0.4979     0.3020    0.6030    0.8585        0.2543
+--- reploglek562 ---
+           two_gene_all  zero_seen  one_seen  two_seen  centroid_acc
+variant                                                             
+full             0.4545     0.4545       NaN       NaN        0.0956
+knn=8            0.4568     0.4568       NaN       NaN        0.0919
+minimal          0.4521     0.4521       NaN       NaN        0.1029
+no_calib         0.4449     0.4449       NaN       NaN        0.1066
+no_inter         0.4545     0.4545       NaN       NaN        0.0956
+no_ridge         0.4521     0.4521       NaN       NaN        0.1029
+w_knn=0.5        0.4458     0.4458       NaN       NaN        0.1066
+w_knn=1.0        0.4521     0.4521       NaN       NaN        0.1140

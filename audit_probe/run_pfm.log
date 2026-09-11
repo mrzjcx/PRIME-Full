@@ -1,0 +1,48 @@
+  STRING 嵌入命中 2583/5045; 响应库 68 基因
+  幅度校准: |O_pert−μ_ctrl|=2.1959 / 未见基因|Δ̂|=3.0596 → ×0.718
+  写出 Norman2019_0_pf_m_post-{pred,gt}.csv (117 条件)
+  STRING 嵌入命中 2583/5045; 响应库 68 基因
+  幅度校准: |O_pert−μ_ctrl|=2.1643 / 未见基因|Δ̂|=2.2720 → ×0.953
+  写出 Norman2019_1_pf_m_post-{pred,gt}.csv (107 条件)
+  STRING 嵌入命中 2583/5045; 响应库 68 基因
+  幅度校准: |O_pert−μ_ctrl|=2.2141 / 未见基因|Δ̂|=2.9529 → ×0.750
+  写出 Norman2019_2_pf_m_post-{pred,gt}.csv (117 条件)
+  STRING 嵌入命中 3419/5060; 响应库 54 基因
+  幅度校准: |O_pert−μ_ctrl|=4.8695 / 未见基因|Δ̂|=5.0346 → ×0.967
+  写出 Adamson2016_0_pf_m_post-{pred,gt}.csv (21 条件)
+  STRING 嵌入命中 3419/5060; 响应库 54 基因
+  幅度校准: |O_pert−μ_ctrl|=5.3162 / 未见基因|Δ̂|=5.7846 → ×0.919
+  写出 Adamson2016_1_pf_m_post-{pred,gt}.csv (21 条件)
+  STRING 嵌入命中 3419/5060; 响应库 54 基因
+  幅度校准: |O_pert−μ_ctrl|=5.0222 / 未见基因|Δ̂|=5.5058 → ×0.912
+  写出 Adamson2016_2_pf_m_post-{pred,gt}.csv (21 条件)
+  STRING 嵌入命中 5535/5675; 响应库 733 基因
+  幅度校准: |O_pert−μ_ctrl|=2.4742 / 未见基因|Δ̂|=3.0234 → ×0.818
+  写出 ReplogleK562_0_pf_m_post-{pred,gt}.csv (272 条件)
+  STRING 嵌入命中 6111/6160; 响应库 1416 基因
+  幅度校准: |O_pert−μ_ctrl|=5.8368 / 未见基因|Δ̂|=5.1804 → ×1.127
+  写出 ReplogleRPE1_0_pf_m_post-{pred,gt}.csv (527 条件)
+  STRING 嵌入命中 6111/6160; 响应库 1417 基因
+  幅度校准: |O_pert−μ_ctrl|=5.8112 / 未见基因|Δ̂|=5.7093 → ×1.018
+  写出 ReplogleRPE1_1_pf_m_post-{pred,gt}.csv (527 条件)
+  STRING 嵌入命中 6111/6160; 响应库 1419 基因
+  幅度校准: |O_pert−μ_ctrl|=5.8135 / 未见基因|Δ̂|=5.6156 → ×1.035
+  写出 ReplogleRPE1_2_pf_m_post-{pred,gt}.csv (527 条件)
+  STRING 嵌入命中 3394/5159; 响应库 125 基因
+  幅度校准: |O_pert−μ_ctrl|=0.9177 / 未见基因|Δ̂|=1.0709 → ×0.857
+  写出 TianCRISPRi_0_pf_m_post-{pred,gt}.csv (46 条件)
+  STRING 嵌入命中 3394/5159; 响应库 125 基因
+  幅度校准: |O_pert−μ_ctrl|=0.9402 / 未见基因|Δ̂|=1.2912 → ×0.728
+  写出 TianCRISPRi_1_pf_m_post-{pred,gt}.csv (46 条件)
+  STRING 嵌入命中 3394/5159; 响应库 125 基因
+  幅度校准: |O_pert−μ_ctrl|=0.9286 / 未见基因|Δ̂|=1.0861 → ×0.855
+  写出 TianCRISPRi_2_pf_m_post-{pred,gt}.csv (46 条件)
+  STRING 嵌入命中 3460/5052; 响应库 67 基因
+  幅度校准: |O_pert−μ_ctrl|=1.1802 / 未见基因|Δ̂|=1.3511 → ×0.873
+  写出 TianCRISPRa_0_pf_m_post-{pred,gt}.csv (25 条件)
+  STRING 嵌入命中 3460/5052; 响应库 67 基因
+  幅度校准: |O_pert−μ_ctrl|=1.2308 / 未见基因|Δ̂|=1.4699 → ×0.837
+  写出 TianCRISPRa_1_pf_m_post-{pred,gt}.csv (25 条件)
+  STRING 嵌入命中 3460/5052; 响应库 67 基因
+  幅度校准: |O_pert−μ_ctrl|=1.1168 / 未见基因|Δ̂|=1.2056 → ×0.926
+  写出 TianCRISPRa_2_pf_m_post-{pred,gt}.csv (25 条件)
