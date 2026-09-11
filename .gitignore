@@ -24,4 +24,5 @@ ref-code/
 # 系统文件
 .DS_Store
 *.swp
-audit_probe/
+audit_probe/*_post-pred.csv
+audit_probe/*_post-gt.csv

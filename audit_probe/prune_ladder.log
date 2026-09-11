@@ -1,0 +1,24 @@
+seed0 done
+seed1 done
+seed2 done
+
+===== 留出基因（每 rep 34 个, 共 34 个/rep）逐基因相关 =====
+seed                0       1       2    mean
+level                                        
+L0_zero        0.1188  0.1142  0.1164  0.1164
+L1_gmean       0.1449  0.1367  0.1451  0.1423
+L2_combo_mean  0.1449  0.1367  0.1451  0.1423
+L3_ridge       0.1463  0.1467  0.1531  0.1487
+L4_ridge_knn   0.1458  0.1407  0.1516  0.1460
+L5_full        0.1457  0.1403  0.1509  0.1456
+L6_graph_only  0.1461  0.1440  0.1490  0.1464
+
+===== 逐级增量（相对上一级, 配对 Wilcoxon over 基因×rep）=====
+  L0_zero        → L1_gmean        Δ=+0.0258  p=3.87e-74
+  L1_gmean       → L2_combo_mean   Δ=+0.0000  p=nan
+  L2_combo_mean  → L3_ridge        Δ=+0.0064  p=3.26e-06
+  L3_ridge       → L4_ridge_knn    Δ=-0.0027  p=1.83e-03
+  L4_ridge_knn   → L5_full         Δ=-0.0004  p=1.40e-02
+  L5_full        → L6_graph_only   Δ=+0.0007  p=9.12e-01
+
+保存: results/prune_ladder.csv

@@ -1,0 +1,59 @@
+=== seed0: 训练集已测基因 68 ===
+  rep0 L1_gmean       n= 34  corr=+0.9915
+  rep0 L2_gmean_int   n= 34  corr=+0.9904
+  rep0 L3_ridge       n= 34  corr=+0.9834
+  rep0 L4_ridge_knn   n= 34  corr=+0.9905
+  rep0 L5_full        n= 34  corr=+0.9906
+  rep1 L1_gmean       n= 34  corr=+0.9933
+  rep1 L2_gmean_int   n= 34  corr=+0.9922
+  rep1 L3_ridge       n= 34  corr=+0.9841
+  rep1 L4_ridge_knn   n= 34  corr=+0.9926
+  rep1 L5_full        n= 34  corr=+0.9927
+  rep2 L1_gmean       n= 34  corr=+0.9898
+  rep2 L2_gmean_int   n= 34  corr=+0.9890
+  rep2 L3_ridge       n= 34  corr=+0.9868
+  rep2 L4_ridge_knn   n= 34  corr=+0.9898
+  rep2 L5_full        n= 34  corr=+0.9898
+=== seed1: 训练集已测基因 68 ===
+  rep0 L1_gmean       n= 34  corr=+0.9915
+  rep0 L2_gmean_int   n= 34  corr=+0.9908
+  rep0 L3_ridge       n= 34  corr=+0.9863
+  rep0 L4_ridge_knn   n= 34  corr=+0.9911
+  rep0 L5_full        n= 34  corr=+0.9911
+  rep1 L1_gmean       n= 34  corr=+0.9940
+  rep1 L2_gmean_int   n= 34  corr=+0.9937
+  rep1 L3_ridge       n= 34  corr=+0.9848
+  rep1 L4_ridge_knn   n= 34  corr=+0.9936
+  rep1 L5_full        n= 34  corr=+0.9937
+  rep2 L1_gmean       n= 34  corr=+0.9908
+  rep2 L2_gmean_int   n= 34  corr=+0.9900
+  rep2 L3_ridge       n= 34  corr=+0.9855
+  rep2 L4_ridge_knn   n= 34  corr=+0.9905
+  rep2 L5_full        n= 34  corr=+0.9908
+=== seed2: 训练集已测基因 68 ===
+  rep0 L1_gmean       n= 34  corr=+0.9945
+  rep0 L2_gmean_int   n= 34  corr=+0.9940
+  rep0 L3_ridge       n= 34  corr=+0.9857
+  rep0 L4_ridge_knn   n= 34  corr=+0.9932
+  rep0 L5_full        n= 34  corr=+0.9933
+  rep1 L1_gmean       n= 34  corr=+0.9934
+  rep1 L2_gmean_int   n= 34  corr=+0.9932
+  rep1 L3_ridge       n= 34  corr=+0.9879
+  rep1 L4_ridge_knn   n= 34  corr=+0.9925
+  rep1 L5_full        n= 34  corr=+0.9926
+  rep2 L1_gmean       n= 34  corr=+0.9922
+  rep2 L2_gmean_int   n= 34  corr=+0.9907
+  rep2 L3_ridge       n= 34  corr=+0.9897
+  rep2 L4_ridge_knn   n= 34  corr=+0.9921
+  rep2 L5_full        n= 34  corr=+0.9921
+
+===== 复杂度阶梯汇总（留出基因, 3 seed × 3 rep 平均）=====
+seed               0       1       2    mean
+level                                       
+L1_gmean      0.9915  0.9921  0.9934  0.9923
+L2_gmean_int  0.9905  0.9915  0.9926  0.9916
+L3_ridge      0.9848  0.9855  0.9878  0.9860
+L4_ridge_knn  0.9909  0.9917  0.9926  0.9917
+L5_full       0.9911  0.9919  0.9927  0.9919
+
+保存: results/prune_diagnostics.csv

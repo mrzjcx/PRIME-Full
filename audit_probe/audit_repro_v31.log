@@ -1,0 +1,4 @@
+候选 GO 缓存文件（都满足 shape 判定）: ['gobip_RP11-34P13.8_RP11-54O7.3_SAMD11_5045_t4000_v2.pt']
+
+已存 v31 CSV 的 0-seen (n=16) = 0.3242
+  GO 缓存=gobip_RP11-34P13.8_RP11-54O7.3_SAMD11_5045_t4000_v2.pt  → 复现 0-seen = 0.3242

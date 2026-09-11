@@ -1,0 +1,11 @@
+0-seen=16, bank genes=68
+[real]                      0.2408
+[global-mean bank]          0.2439
+[shuffle bank x3]           0.1470  (each [0.0919, 0.1478, 0.2014])
+[shuffle neighbors x3]      0.1468  (each [0.1834, 0.16, 0.097])
+[shard bank 75% x2]        0.2110
+[shard bank 50% x2]        0.2070
+[shard bank 25% x2]        0.1420
+[kNN only (no graph)]       0.2402
+[graph only (no kNN)]       -0.1064
+[shuffle neighbors, kNN only]0.2402

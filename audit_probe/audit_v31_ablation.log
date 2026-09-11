@@ -1,0 +1,47 @@
+PPI 谱坐标: +32 维
+对照表达统计: +3 维
+Ridge 目标: 去模板残差
+Ridge: 131 维描述符 → 5045 维响应, 参数量 660895
+STRING 嵌入 kNN 预测已生成
+融合: 检索主导 1423 基因, Ridge 回退 3554 基因, 门控平均 0.29
+
+===== audit_v31 binary (Norman2019 seed0) =====
+2-gene all : corr_all_allpert=0.651
+  0-seen   : corr_all_allpert=0.304
+  1-seen   : corr_all_allpert=0.608
+  2-seen   : corr_all_allpert=0.808
+PPI 谱坐标: +32 维
+对照表达统计: +3 维
+Ridge 目标: 去模板残差
+Ridge: 131 维描述符 → 5045 维响应, 参数量 660895
+STRING 嵌入 kNN 预测已生成
+融合: 检索主导 1423 基因, Ridge 回退 3554 基因, 门控平均 0.29
+
+===== audit_nointer binary (Norman2019 seed0) =====
+2-gene all : corr_all_allpert=0.687
+  0-seen   : corr_all_allpert=0.283
+  1-seen   : corr_all_allpert=0.641
+  2-seen   : corr_all_allpert=0.855
+GO 描述符: +32 维（SVD）
+PPI 谱坐标: +32 维
+对照表达统计: +3 维
+Ridge 目标: 去模板残差
+Ridge: 131 维描述符 → 5045 维响应, 参数量 660895
+融合: 检索主导 1423 基因, Ridge 回退 3554 基因, 门控平均 0.29
+
+===== audit_noknn binary (Norman2019 seed0) =====
+2-gene all : corr_all_allpert=0.625
+  0-seen   : corr_all_allpert=0.254
+  1-seen   : corr_all_allpert=0.575
+  2-seen   : corr_all_allpert=0.808
+已测单基因: 68
+STRING 嵌入: 64 维, 缺失 2462/5045 个基因（缺失置零）
+GO 描述符: +32 维（SVD）
+Ridge: 96 维描述符 → 5045 维响应, 参数量 484320
+融合: 检索主导 1423 基因, Ridge 回退 3554 基因, 门控平均 0.29
+
+===== audit_minimal binary (Norman2019 seed0) =====
+2-gene all : corr_all_allpert=0.617
+  0-seen   : corr_all_allpert=0.231
+  1-seen   : corr_all_allpert=0.565
+  2-seen   : corr_all_allpert=0.808

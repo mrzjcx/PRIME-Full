@@ -1,0 +1,33 @@
+########## 剪枝模型 pf_p (3 seed) ##########
+=== Norman2019 seed0 ===
+  STRING 嵌入: 命中 2583/5045
+  写出 Norman2019_0_pf_p_post-{pred,gt}.csv (117 条件, 库内已测基因 68)
+=== Norman2019 seed1 ===
+  STRING 嵌入: 命中 2583/5045
+  写出 Norman2019_1_pf_p_post-{pred,gt}.csv (107 条件, 库内已测基因 68)
+=== Norman2019 seed2 ===
+  STRING 嵌入: 命中 2583/5045
+  写出 Norman2019_2_pf_p_post-{pred,gt}.csv (117 条件, 库内已测基因 68)
+########## 对照: response_transfer.py v31 等价 (3 seed) ##########
+===== ref_v31b binary (Norman2019 seed0) =====
+2-gene all : corr_all_allpert=0.651
+  0-seen   : corr_all_allpert=0.304
+  1-seen   : corr_all_allpert=0.608
+  2-seen   : corr_all_allpert=0.808
+===== ref_v31b binary (Norman2019 seed1) =====
+2-gene all : corr_all_allpert=0.612
+  0-seen   : corr_all_allpert=0.291
+  1-seen   : corr_all_allpert=0.533
+  2-seen   : corr_all_allpert=0.843
+===== ref_v31b binary (Norman2019 seed2) =====
+2-gene all : corr_all_allpert=0.698
+  0-seen   : corr_all_allpert=0.362
+  1-seen   : corr_all_allpert=0.649
+  2-seen   : corr_all_allpert=0.862
+########## 极简变体 pf_p_min: 无 Ridge 无交互 ##########
+  STRING 嵌入: 命中 2583/5045
+  写出 Norman2019_0_pf_p_min_post-{pred,gt}.csv (117 条件, 库内已测基因 68)
+  STRING 嵌入: 命中 2583/5045
+  写出 Norman2019_1_pf_p_min_post-{pred,gt}.csv (107 条件, 库内已测基因 68)
+  STRING 嵌入: 命中 2583/5045
+  写出 Norman2019_2_pf_p_min_post-{pred,gt}.csv (117 条件, 库内已测基因 68)

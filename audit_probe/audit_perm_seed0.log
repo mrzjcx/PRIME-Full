@@ -1,0 +1,5 @@
+seed0: 0-seen 条件 16 条, 库内已测基因 68 个
+  mode=real           0-seen corr_all_allpert = 0.2408
+  mode=shuffle_bank   0-seen corr_all_allpert = -0.0249
+  mode=shuffle_graph  0-seen corr_all_allpert = 0.2566
+  mode=global_mean    0-seen corr_all_allpert = 0.2384

@@ -1,0 +1,11 @@
+seed0 (n=16): real=0.3242 randgene=0.0768 hubmatch=0.0990 gmean=0.2384 oracle=0.8383
+seed1 (n=12): real=0.3738 randgene=0.0568 hubmatch=0.0962 gmean=0.3541 oracle=0.8824
+seed2 (n=14): real=0.3579 randgene=0.0024 hubmatch=0.0337 gmean=0.1281 oracle=0.8512
+
+=== 3-seed 池化（按条件数加权）===
+  real      0.3496
+  randgene  0.0463
+  hubmatch  0.0764
+  gmean     0.2347
+  oracle    0.8552
+保存: results/why_0seen_v2.csv
