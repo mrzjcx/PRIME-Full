@@ -1,0 +1,14 @@
+  幅度校准: 目标|pert-ctrl|=0.9177 未见基因|Δ̂|均值=1.0772 → 系数 0.852
+  写出 TianCRISPRi_0_pf_p_post-{pred,gt}.csv (46 条件, 库内已测基因 125)
+  幅度校准: 目标|pert-ctrl|=0.9402 未见基因|Δ̂|均值=1.2665 → 系数 0.742
+  写出 TianCRISPRi_1_pf_p_post-{pred,gt}.csv (46 条件, 库内已测基因 125)
+  幅度校准: 目标|pert-ctrl|=0.9286 未见基因|Δ̂|均值=1.0967 → 系数 0.847
+  写出 TianCRISPRi_2_pf_p_post-{pred,gt}.csv (46 条件, 库内已测基因 125)
+  幅度校准: 目标|pert-ctrl|=1.1802 未见基因|Δ̂|均值=1.4312 → 系数 0.825
+  写出 TianCRISPRa_0_pf_p_post-{pred,gt}.csv (25 条件, 库内已测基因 67)
+  幅度校准: 目标|pert-ctrl|=1.2308 未见基因|Δ̂|均值=1.5393 → 系数 0.800
+  写出 TianCRISPRa_1_pf_p_post-{pred,gt}.csv (25 条件, 库内已测基因 67)
+  幅度校准: 目标|pert-ctrl|=1.1168 未见基因|Δ̂|均值=1.3167 → 系数 0.848
+  写出 TianCRISPRa_2_pf_p_post-{pred,gt}.csv (25 条件, 库内已测基因 67)
+  幅度校准: 目标|pert-ctrl|=2.4742 未见基因|Δ̂|均值=3.0053 → 系数 0.823
+  写出 ReplogleK562_0_pf_p_post-{pred,gt}.csv (272 条件, 库内已测基因 733)

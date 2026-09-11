@@ -1,0 +1,20 @@
+  [扩展基因空间] +675 个非 HVG 扰动基因
+  seed0: 272 测试条件, 4 方法
+
+原始逐条件结果: results/dual_metrics_replogle_k562.csv (1088 行)
+
+===== 1-gene（n=1088）=====
+              corr_all  corr_all_allpert  corr_20de  corr_20de_allpert  mse_20de  centroid_acc  centroid_rank  centroid_acc_norm  centroid_rank_norm    n
+method                                                                                                                                                   
+gears           0.3765            0.2268     0.5641             0.2414    0.2027        0.0257         0.2796             0.0074              0.3132  272
+pf_p            0.5635            0.3781     0.7024             0.6198    0.1621        0.0478         0.2140             0.0809              0.1255  272
+pf_p_nocalib    0.5635            0.4449     0.7024             0.5918    0.1429        0.1103         0.1321             0.0699              0.1257  272
+v31             0.5614            0.4402     0.7005             0.5992    0.1430        0.1103         0.1373             0.0772              0.1268  272
+
+===== 配对 Wilcoxon（基准 = pf_p, 指标 corr_all_allpert）=====
+  pf_p vs pf_p_nocalib     [all   ] n=272 Δ=-0.0667 p=7.48e-18
+  pf_p vs pf_p_nocalib     [0-seen] n=272 Δ=-0.0667 p=7.48e-18
+  pf_p vs v31              [all   ] n=272 Δ=-0.0621 p=5.45e-14
+  pf_p vs v31              [0-seen] n=272 Δ=-0.0621 p=5.45e-14
+  pf_p vs gears            [all   ] n=272 Δ=+0.1514 p=8.33e-13
+  pf_p vs gears            [0-seen] n=272 Δ=+0.1514 p=8.33e-13
