@@ -41,6 +41,15 @@ def coords(shuffle=False, seed=0):
 a_c, b_c = loso(coords(False))
 a_s, b_s = loso(coords(True, 0))
 a_n, b_n = loso(StandardScaler().fit_transform(ncell))
+# 优先采用评测脚本已固化的数值（results/kang_care_eval.csv），避免两处各算一遍产生不一致
+try:
+    _ev = pd.read_csv('results/kang_care_eval.csv')
+    a_c, b_c = _ev.r_global_mean.values, _ev.r_CARE.values
+    a_s, b_s = _ev.r_shuffled.values, _ev.r_shuffled.values + _ev.gain_shuffled.values
+    a_n, b_n = _ev.r_cellcount.values - _ev.gain_cellcount.values, _ev.r_cellcount.values
+    print('  采用 results/kang_care_eval.csv 的固化数值')
+except Exception as e:
+    print('  回退到脚本内重算:', e)
 
 # ── 表 ──
 rows = [dict(细胞类型=t, n_ctrl=n[(t,'ctrl')], n_stim=n[(t,'stim')],
@@ -67,7 +76,7 @@ open('KANG_TESTS.md','w').write('# Kang 配对设计上的细胞状态依赖（�
     '经 5 项对照排除平凡解释；离散 one-hot 完全无效。\n')
 
 # ── 图 ──
-fig, ax = plt.subplots(1, 3, figsize=(14, 4.2))
+fig, ax = plt.subplots(1, 4, figsize=(17.5, 4.2))
 x = np.arange(len(keys))
 ax[0].bar(x - 0.2, a_c, 0.4, label='global mean $\\Delta$', color='#999999', edgecolor='k', lw=0.3)
 ax[0].bar(x + 0.2, b_c, 0.4, label='continuous state coord', color='#4C72B0', edgecolor='k', lw=0.3)
@@ -95,17 +104,25 @@ ax[2].set_ylim(-0.020, 0.062)
 for r, v in zip(bb, vals):
     y = v + (0.0025 if v >= 0 else -0.006)
     ax[2].text(r.get_x()+r.get_width()/2, y, f'{v:+.3f}', ha='center', fontsize=7.5)
-# 附加: 适用边界（R vs gain）
+# (D) 适用边界: R vs gain
 try:
     bd = pd.read_csv('results/context_boundary.csv')
-    ax2 = fig.add_axes([0.86, 0.15, 0.12, 0.35])
-    ax2.scatter(bd['R'], bd['gain'], s=42, c=['#4C72B0', '#C44E52', '#7EA6E0'], edgecolors='k', lw=0.4, zorder=3)
-    ax2.axhline(0, c='k', lw=0.6)
-    ax2.set_xlabel('R', fontsize=7); ax2.set_ylabel('gain', fontsize=7)
-    ax2.set_title('(D) boundary', fontsize=8)
-    ax2.tick_params(labelsize=6.5)
+    labs = ['Kang2017', 'SciPlex2\n(all cells)', 'SciPlex2\n(vehicle only)']
+    cols = ['#4C72B0', '#C44E52', '#7EA6E0']
+    a4 = ax[3]
+    a4.scatter(bd['R'], bd['gain'], s=70, c=cols, edgecolors='k', lw=0.5, zorder=3)
+    for i, r in bd.iterrows():
+        a4.annotate(labs[i], (r['R'], r['gain']), textcoords='offset points',
+                    xytext=(6, 5 if r['gain'] > 0 else -14), fontsize=7)
+    a4.axhline(0, c='k', lw=0.7, ls='--')
+    a4.set_xlabel('state-effect SNR  R', fontsize=8.5)
+    a4.set_ylabel('gain over global-mean (corr)')
+    a4.set_title('(D) Boundary: paired design is\nnecessary but not sufficient', fontsize=9.5)
+    a4.set_ylim(-0.012, 0.062); a4.set_xlim(1.4, 6.1)
 except Exception as e:
     print('boundary panel skipped:', e)
+fig.suptitle('Continuous cell-state coordinates generalise across states — within a measurable boundary',
+             fontsize=11.5, y=1.02)
 plt.tight_layout(); os.makedirs('figures', exist_ok=True)
 plt.savefig('figures/kang_context.png', dpi=170, bbox_inches='tight')
 print('已保存 results/kang_loso.csv, results/kang_robustness.csv, KANG_TESTS.md, figures/kang_context.png')
