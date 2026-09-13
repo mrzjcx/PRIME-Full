@@ -14,7 +14,8 @@ from scipy.stats import pearsonr
 X = np.load('results/interaction_head_X.npy')      # [113,7] 最后一列是 ‖add‖
 I = np.load('results/interaction_head_I.npy')      # [113,5045] 实测交互项
 n_add = X[:, -1]
-print(f'样本 {len(I)} 对; ‖I‖均值 {np.linalg.norm(I,axis=1).mean():.3f}; ‖add‖均值 {n_add.mean():.3f}')
+print(f'[CV 上限] interaction_head: {len(I)} 对, ‖I‖均值 {np.linalg.norm(I,axis=1).mean():.3f}')
+print(f'[几何分解] interaction_quant: {len(q)} 条（唯一同时含 ‖I‖ 与 add 方向的一套）')
 
 # 需要 additive 向量本身 → 用 ‖add‖ 与 I 的夹角无法直接算平行分量（缺方向）
 # 但我们有: I·add = ‖I‖‖add‖cosθ。上一轮已算过 cos(I,add)≈-0.372（存在 results/interaction_quant.csv）
@@ -31,13 +32,14 @@ npar = nI_q * np.abs(cos_q)
 nperp = nI_q * np.sqrt(np.clip(1 - cos_q**2, 0, None))
 tot = np.sum(nI_q**2)
 print(f'注: 用 {len(nI_q)} 条（interaction_quant，含 add 方向）做几何分解')
-print(f'\n=== 分解（逐条件，n={len(nI)}）===')
+print(f'\n=== 几何分解（逐条件，n={len(nI)}；按 ‖I‖² 加权）===')
 print(f'  ‖I‖²     总量        : {tot:.1f}')
 print(f'  ‖I_par‖² 占总 MSE 比例 : {np.sum(npar**2)/tot:.4f}')
 print(f'  ‖I_perp‖²占总 MSE 比例 : {np.sum(nperp**2)/tot:.4f}   ← 需要基因对特异知识')
 print(f'  平均 |cos(I, add)|     : {np.mean(np.abs(cos_q)):.3f}')
 
-print(f'\n=== 用最强标量特征集能解释多少？（5 折 CV，10 次划分）===')
+print(f'\n=== 用最强标量特征集能解释多少？（5 折 CV，10 次划分，n={len(I)} 对）===')
+print('  注: 本段用 interaction_head 的 113 对（含完整特征）；几何分解用的是 171 条，两者样本不同')
 Z = StandardScaler().fit_transform(X)
 base = float(np.mean(np.sum(I**2, 1)))
 res = {k: [] for k in ['全局平均I', 'Ridge(7特征)', '仅‖add‖']}
