@@ -234,3 +234,57 @@ A practical screening step is to report the ground-truth collapse before claimin
 - Context conditioning is demonstrated on a chemical/cytokine stimulus with paired cell types;
   extension to genetic perturbations across states requires paired genetic data that is not
   currently public at comparable power.
+
+---
+
+## References
+
+*(待补 DOI 校验；以下为按引用顺序的核心文献)*
+
+1. Ahlmann-Eltze C, Huber W, Anders S. Deep-learning-based gene perturbation effect prediction does
+   not yet outperform simple linear baselines. **Nature Methods** 22:1657–1661 (2025).
+   doi:10.1038/s41592-025-02772-6
+2. Wong DR, et al. Simple controls exceed best deep learning algorithms and reveal foundation model
+   effectiveness for predicting genetic perturbations. **Bioinformatics** 41:btaf317 (2025).
+   doi:10.1093/bioinformatics/btaf317
+3. Mejia GM, Miller HE, Leblanc FJA, Wang B, Swain B, de Lima Camillo LP. Diversity by Design:
+   Addressing Mode Collapse Improves scRNA-seq Perturbation Modeling on Well-Calibrated Metrics.
+   **ICML** (2025). arXiv:2506.22641
+4. Miller HE, et al. Deep Learning-Based Genetic Perturbation Models Do Outperform Uninformative
+   Baselines on Well-Calibrated Metrics. **bioRxiv** (2025). doi:10.1101/2025.10.20.683304
+5. Heidari M, Karimpour M, Srivatsa S, Montazeri H. Evaluating Single-Cell Perturbation Response
+   Models Is Far from Straightforward. **bioRxiv** (2026). doi:10.64898/2026.02.14.705879
+6. Viñas Torné R, et al. Systema: a framework for evaluating genetic perturbation response prediction
+   beyond systematic variation. **Nature Biotechnology** 44:1050–1059 (2026).
+   doi:10.1038/s41587-025-02777-8
+7. Roohani Y, et al. Predicting transcriptional outcomes of novel multigene perturbations with GEARS.
+   **Nature Biotechnology** 42:927–935 (2024). doi:10.1038/s41587-023-01905-6
+8. Norman TM, et al. Exploring genetic interaction manifolds constructed from rich single-cell
+   phenotypes. **Science** 365:786–793 (2019). doi:10.1126/science.aax4438
+9. Replogle JM, et al. Mapping information-rich genotype-phenotype landscapes with genome-scale
+   Perturb-seq. **Cell** 185:2559–2575 (2022). doi:10.1016/j.cell.2022.05.013
+10. Adduri A, et al. Predicting cellular responses to perturbation across diverse contexts with State.
+    **Cell** (2026). doi:10.1016/j.cell.2026.07.052
+11. Molina A, Zhang X. Perturbation response decomposition enables biologically aligned generalization
+    to unseen perturbations and cellular contexts. **bioRxiv** (2026). doi:10.64898/2026.07.24.740459
+12. Li L, et al. A systematic comparison of single-cell perturbation response prediction models.
+    **Science Advances** 12:eaed3414 (2026). doi:10.1126/sciadv.aed3414
+13. Kang HM, et al. Multiplexed droplet single-cell RNA-sequencing using natural genetic variation.
+    **Nature Biotechnology** 36:89–94 (2018). doi:10.1038/nbt.4042
+14. Peidli S, et al. scPerturb: harmonized single-cell perturbation data. **Nature Methods**
+    21:531–540 (2024). doi:10.1038/s41592-023-02144-y
+15. Cui H, et al. scGPT: toward building a foundation model for single-cell multi-omics using
+    generative AI. **Nature Methods** 21:1470–1480 (2024). doi:10.1038/s41592-024-02201-0
+16. Wei Z, et al. Benchmarking algorithms for generalizable single-cell perturbation response
+    prediction. **Nature Methods** 23:451–464 (2026). doi:10.1038/s41592-025-02980-0
+17. Castellanos-Girouard X, et al. Protein-protein interaction is a major source of epistasis in
+    genetic interaction networks. **bioRxiv** (2024). doi:10.1101/2024.11.11.623081
+18. Lotfollahi M, et al. Predicting cellular responses to complex perturbations in high-throughput
+    screens (CPA). **Molecular Systems Biology** 19:e11517 (2023). doi:10.15252/msb.202211517
+19. Wenkel F, et al. TxPert: using multiple knowledge graphs for prediction of transcriptomic
+    perturbation effects. **Nature Biotechnology** (2026). doi:10.1038/s41587-026-03113-4
+20. Hu D, et al. SLIM: a small linear model with STRING embeddings for single-cell genetic
+    perturbation prediction. **bioRxiv** (2026). doi:10.64898/2026.08.07.743481
+
+> ⚠️ 以上 DOI 取自本项目文献检索（三个独立检索 agent 交叉核对），但**投稿前需逐条用
+> Crossref/doi.org 再验证一遍**（见 `BOUNDARY_README.md` 的已知限制）。
