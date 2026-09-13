@@ -19,7 +19,11 @@ generalization correlation from 0.865 to **0.916** (+0.051, p = 0.005) on a pair
 (one stimulus × ten cell types), whereas a *discrete* one-hot encoding gives **+0.000**; five
 controls (label shuffling, cell-count covariate, PCA settings, one-hot, main-effect decomposition)
 exclude trivial explanations. Standard perturbation benchmarks contain no paired state variation,
-which we identify as the reason context conditioning has appeared unreliable.
+which we identify as one reason context conditioning has appeared unreliable. A second paired design
+(SciPlex2: four drugs × ten data-internal cell states) shows **no** significant gain (+0.011,
+p = 0.58), which locates a quantitative boundary: the benefit tracks the signal-to-noise ratio of
+the state effect, R = mean‖Δ_i − Δ_j‖ / within-condition sampling noise (Kang R = 5.38 → +0.049;
+SciPlex2 R = 2.2–3.9 → n.s.). Paired design is necessary but not sufficient.
 **(2)** The non-additive interaction term is large — its magnitude is **48.7%** of the additive term
 and it is systematically *anti-correlated* with it (cos = −0.372) — yet only a narrow slice is
 reachable from static gene-pair priors: decomposing the interaction into components parallel and
@@ -193,6 +197,11 @@ interaction strength, since binding energy is a mechanism, not a topology statis
 ### 4.3 Context conditioning: continuous, not discrete
 On a paired design, a continuous coordinate derived from control expression improves cross-state
 generalisation by +0.049 under leave-one-state-out evaluation, with every held-out state improving.
+The effect is bounded, however: on a second paired design whose state effect has a lower
+signal-to-noise ratio (SciPlex2, R = 2.2–3.9 versus Kang's 5.38) the same construction yields no
+significant gain (+0.011, p = 0.58). We therefore report R alongside the gain, and caution that
+"cell states" obtained by clustering all cells (treated and untreated together) are partly defined
+by the perturbation itself — in SciPlex2, 6 of 10 clusters are >80% dominated by a single drug.
 A discrete state label contributes exactly nothing, because it cannot be evaluated for a state that
 was never seen. We therefore suggest that the repeated finding that context-conditioned models
 generalise poorly is partly an artefact of *how context is encoded and evaluated*: benchmarks built
