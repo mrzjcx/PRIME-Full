@@ -1,0 +1,10 @@
+细胞 141568  对照(non-targeting) 0  phase: {'P1P2': 130259, 'P2': 5919, 'P1': 5390}
+  对照细胞的 phase 分布: {}
+  对照细胞的 batch 数: 0
+仅 P1/P2: 11309 细胞; 其中对照 0
+  ‖μ_ctrl_P1 − μ_ctrl_P2‖ = nan  (批内配对后应更小)
+Traceback (most recent call last):
+  File "/workspace/code-dsh/PRIME-full/audit_probe/cell_state_effect.py", line 43, in <module>
+    cb = X[Cp & (Bp == b0)]
+         ~^^^^^^^^^^^^^^^^^
+IndexError: boolean index did not match indexed array along dimension 0; dimension is 141568 but corresponding boolean dimension is 11309

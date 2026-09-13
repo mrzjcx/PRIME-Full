@@ -1,0 +1,14 @@
+总样本 171 对；交互项幅度 ‖I‖ mean=2.976
+
+[‖I‖ magnitude] 5折CV: Pearson=+0.1967 Spearman=+0.2363
+   置换零模型 Pearson 95% 分位 = +0.0712  → ✅ 显著优于零模型
+
+[cos(Δ_true, additive)] 5折CV: Pearson=-0.1733 Spearman=-0.2384
+   置换零模型 Pearson 95% 分位 = +0.0601  → ❌ 不优于零模型
+
+=== 决定性对照: 用预测的 ‖I‖ + 测得的 I 方向，能否降低交互项误差 ===
+  [A] I≡0        : 平均误差 2.9758
+  [B] 幅度预测+真方向(上界): 0.9122  → 相对 A -69.3%
+  [C] 幅度预测+平均方向(可部署): 3.6050  → 相对 A +21.1%
+
+已保存 results/interaction_module_features.csv

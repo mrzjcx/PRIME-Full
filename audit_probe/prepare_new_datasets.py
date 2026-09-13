@@ -92,10 +92,16 @@ def main():
 
     if args.subsample or args.subsample_ctrl:
         import scanpy as _sc
+        n_ctrl_cells = int((a.obs['perturbation'] == 'control').sum())
+        if n_ctrl_cells == 0:
+            raise SystemExit('抽样前未检测到任何对照细胞（perturbation=="control"）—— '
+                             '检查 --ctrl-label 或数据中的对照标签（RPE1 为 non-targeting）')
+        print(f'  抽样前对照细胞 {n_ctrl_cells} 个')
         parts = []
         for i, (gname, idx) in enumerate(a.obs.groupby('perturbation', observed=True).groups.items()):
             sub = a[list(idx)]
             n = args.subsample_ctrl if gname == 'control' else args.subsample
+            # 注意: 对照标签必须在抽样**之前**已统一为 'control'（见上方 ctrl-label 检测）
             if n and sub.n_obs > n:
                 _sc.pp.subsample(sub, n_obs=n, random_state=0)
             parts.append(sub)

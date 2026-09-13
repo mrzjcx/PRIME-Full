@@ -1,0 +1,30 @@
+seed0: 单基因 68, 可分解双基因条件 55
+seed1: 单基因 68, 可分解双基因条件 59
+seed2: 单基因 68, 可分解双基因条件 57
+
+===== (a) 交互项 / 加性项 幅度比（171 条双基因条件，含训练+测试）=====
+count    171.0000
+mean       0.4866
+std        0.1511
+min        0.2363
+10%        0.3193
+25%        0.3714
+50%        0.4440
+75%        0.5636
+90%        0.6665
+max        0.9547
+
+  cos(I, additive) 均值 = -0.3725  (≈0 表示交互与加性正交)
+  cos(Δ_true, additive) 均值 = +0.8956
+
+===== (b) 加性项占 (‖add‖²+‖I‖²) 的份额 =====
+  均值 0.8064  中位 0.8353  → 交互项份额 0.1936
+  注: Norman2019 原文报 additive 线性模型 R²=0.71；本项目该口径给出加性份额 0.806
+  GO Jaccard 特征已加入
+
+===== (c) 网络特征 vs 交互项（seed0, n=55）=====
+Traceback (most recent call last):
+  File "/workspace/code-dsh/PRIME-full/audit_probe/interaction_quant.py", line 101, in <module>
+    r1 = pearsonr(F[f], F.n_I)[0]; r2 = spearmanr(F[f], F.n_I).corr
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'SignificanceResult' object has no attribute 'corr'

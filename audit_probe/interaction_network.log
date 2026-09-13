@@ -1,0 +1,21 @@
+seed0: 可用双基因条件 55
+  样本 55；‖I‖ 分布 mean=3.258 std=1.261
+
+=== 单特征相关（n=55）===
+  特征              vs ‖I‖(P)  vs ‖I‖(S)  vs I·Δtrue
+  string_edge        +0.259     +0.194      -0.294
+  go_jac             +0.135     +0.102      -0.165
+  coexpr          (常数，跳过)
+  common_nbr         +0.403     +0.346      -0.263
+  deg_min            +0.484     +0.517      -0.296
+  deg_max            +0.324     +0.342      -0.171
+  conn_meas          +0.394     +0.359      -0.321
+
+=== 多特征 5 折 CV（预测 ‖I‖ magnitude）===
+  R² = +0.0798   Spearman = +0.2167   (置换零模型 R² 均值 -0.0683, 95% -0.0095)
+
+=== sign（I 与 Δtrue 反号 = 缓冲/拮抗）===
+  阳性(反号)比例 0.527  (n=55)
+  AUC = 0.5531
+
+已保存 results/interaction_network_features.csv
