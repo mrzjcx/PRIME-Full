@@ -169,7 +169,60 @@ establishing that the approach presupposes a measurable perturbation-specific si
 
 ## 4. Discussion
 
-*(待写：与四篇关键文献的关系、对基准设计的建议、局限)*
+### 4.1 Reconciling a divided literature
+Our results separate two questions that the current debate conflates. The question *"do deep models
+beat simple baselines?"* is metric-dependent, and we reproduce both camps: under official Systema
+metrics GEARS reaches 0.376 corr_all_allpert on Norman2019, while under calibration-corrected metrics
+the same predictions score R²_w = −0.486 and on Replogle K562 every method — including GEARS at
+−3.35 — fails to beat a constant predictor. The question *"what is predictable at all?"* has a
+protocol-independent answer, and it is more restrictive than either camp implies.
+
+### 4.2 Why interaction modelling has stalled
+The non-additive interaction term is not small: at 48.7% of the additive magnitude, and
+systematically anti-correlated with it, it is the second-largest component of a double perturbation
+response. Yet 66.8% of its error lies in the subspace orthogonal to the additive term, and five
+independent tests show that the entire family of *static* gene-pair priors — STRING interaction
+weights, GO semantic similarity, co-expression and network topology — cannot predict its direction
+(direction AUC 0.553; adding co-expression makes things worse). A single scalar, the additive
+magnitude, attains 15.81% of the 16.22% ceiling. **This reframes a modelling problem as a data
+problem**: progress on combinatorial prediction requires gene-pair-specific *mechanistic* signals —
+regulatory direction, complex membership, or measured context — not larger networks over the same
+priors. This is consistent with the observation that protein binding free energies predict genetic
+interaction strength, since binding energy is a mechanism, not a topology statistic.
+
+### 4.3 Context conditioning: continuous, not discrete
+On a paired design, a continuous coordinate derived from control expression improves cross-state
+generalisation by +0.049 under leave-one-state-out evaluation, with every held-out state improving.
+A discrete state label contributes exactly nothing, because it cannot be evaluated for a state that
+was never seen. We therefore suggest that the repeated finding that context-conditioned models
+generalise poorly is partly an artefact of *how context is encoded and evaluated*: benchmarks built
+from a single cell line contain no paired state variation, so context can neither help nor be
+measured. Benchmarks that do contain paired designs should report leave-one-context-out results.
+
+### 4.4 Reliability without guarantees
+Retrieval-bank coverage is a free, interpretable reliability score that stratifies error threefold
+and degrades monotonically with the degree of novelty of the target gene. We are explicit that it
+carries no statistical guarantee: conformal coverage on zero-seen combinatorial conditions is 0% at
+a nominal 90%, and the cause is structural rather than implementational — the standard simulation
+split makes every training double perturbation fully measured, so its coverage distribution cannot
+overlap that of test conditions. The 2-seen subset reaches 97.7%, which isolates the failure to
+exchangeability. We recommend reporting *coverage-stratified* performance, and, where a guarantee
+is required, constructing calibration sets by *simulating* unseen genes.
+
+### 4.5 The third failure mode
+Calibration-corrected metrics expose a failure mode with the opposite sign to the one usually
+discussed. Additive and graph-based models collapse towards the mean (Adamson2016: GEARS 0.683
+pairwise cosine, where ground truth is 0.013), whereas retrieval models over-disperse (Norman2019:
+0.087 versus ground-truth 0.056; Replogle K562: 0.057 versus 0.009). Reporting a single accuracy
+number cannot distinguish these, and they call for opposite remedies. We therefore suggest that
+benchmarks report an accuracy/spread pair, as is standard for generative models.
+
+### 4.6 When retrieval fails
+On datasets whose true responses are themselves inconsistent (Tian; ground-truth collapse −0.006,
+i.e. the average pair of conditions is uncorrelated), retrieval is worse than a constant predictor
+on all three metric families. This is a boundary condition rather than a defect: any method that
+amplifies perturbation-specific structure will amplify noise when there is no structure to amplify.
+A practical screening step is to report the ground-truth collapse before claiming method gains.
 
 ## 5. Limitations
 
