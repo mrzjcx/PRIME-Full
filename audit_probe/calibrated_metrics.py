@@ -9,7 +9,7 @@ warnings.filterwarnings('ignore'); sys.path.insert(0, os.getcwd())
 from scipy.stats import ttest_ind
 from prime.data.dataset import PertDataset
 
-METHODS = ['pf_m', 'pf_p', 'v31', 'v33', 'gears', 'additive', 'scgt' ]
+METHODS = ['pf_m', 'pf_p', 'pf_p_calib', 'v31', 'v33', 'gears', 'additive', 'nonctl-mean', 'matching-mean']
 import os as _os
 _SMOKE = _os.environ.get('SMOKE')
 DS = {'Norman2019': ('/workspace/systema/data/norman2019/norman2019_{s}.h5ad', [0] if _SMOKE else [0, 1, 2]),
@@ -17,6 +17,9 @@ DS = {'Norman2019': ('/workspace/systema/data/norman2019/norman2019_{s}.h5ad', [
 if not _SMOKE:
     DS['ReplogleK562'] = ('/workspace/systema/data/replogle_k562/reploglek562_{s}.h5ad', [0])
     DS['Adamson2016'] = ('/workspace/systema/data/adamson2016/adamson2016_{s}.h5ad', [0, 1, 2])
+    DS['ReplogleRPE1'] = ('data_new/replogle_rpe1/replogle_rpe1_{s}.h5ad', [0])
+    DS['TianCRISPRi'] = ('data_new/tian_crispri/tian_crispri_{s}.h5ad', [0, 1, 2])
+    DS['TianCRISPRa'] = ('data_new/tian_crispra/tian_crispra_{s}.h5ad', [0, 1, 2])
 
 def _stats(M):
     n = M.shape[0]
