@@ -64,11 +64,32 @@ for lab, v in [('2-seen 覆盖', 0.977), ('1-seen 覆盖', 0.577), ('0-seen 覆�
     add(f'3.4 {lab}', v, float((s2['score'] <= q).mean()) if len(s2) else np.nan, 0.01)
 add('3.4 整体覆盖', 0.573, float((cf['score'] <= q).mean()), 0.01)
 
+# ── 追加: 文献库与实验规模的声明 ──
+import glob as _g
+add('3.2 I 均值', 2.976, iq.n_I.mean(), 0.01)
+# 样本集说明: 下列用 interaction_quant 的 171 条（含 add 方向的那一套）
+# （初稿未直接引用 ‖add‖/‖I‖ 均值，仅核对它实际写的 |cos|）
+add('3.2 平均 |cos(I,add)|', 0.461, float(abs(iq.cos_I_add).mean()), 0.002)
+
 print(f'{"核对项":<30s} {"初稿":>10s} {"重算":>10s} {"容差":>7s}  判定')
 print('-' * 72)
 bad = 0
 for n, c, r, t, ok in checks:
     if not ok and not np.isnan(r): bad += 1
     print(f'{n:<30s} {c:>10.4f} {r:>10.4f} {t:>7.3f}  {"✅" if ok else ("—" if np.isnan(r) else "❌")}')
+# ── 残留旧数字检查（防止 replace 只改到部分句式）──
+STALE = {'66.8': 'I_perp 旧值 (应为 55.5)', '80.6': '加性份额旧值 (应为 82.7)',
+         '33.2': 'I_par 旧值 (应为 44.5)', '0.806': '加性份额旧值 (应为 0.827)',
+         '0.668': 'I_perp 旧值 (应为 0.555)', '0.332': 'I_par 旧值 (应为 0.445)'}
+draft = open('PAPER_DRAFT.md').read()
+stale = [(k, v) for k, v in STALE.items() if k in draft]
+if stale:
+    print('\n⚠️ 初稿残留旧数字:')
+    for k, v in stale:
+        print(f'  {k}  → {v}')
+    bad += len(stale)
+else:
+    print('\n✅ 无残留旧数字')
+
 print(f'\n共 {len(checks)} 项；不一致 {bad} 项')
 sys.exit(1 if bad else 0)

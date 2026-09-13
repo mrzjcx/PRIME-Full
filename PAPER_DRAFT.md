@@ -128,7 +128,7 @@ state. (Fig. 2.)
 
 ### 3.2 The interaction term is large but mostly unreachable from static priors
 Across 113 measured double perturbations, ‖I(A,B)‖ / ‖Δ_A+Δ_B‖ = **0.487** (median 0.444) and
-cos(I, Δ_A+Δ_B) = **−0.372**; the additive term accounts for 80.6% of the summed squared magnitudes.
+cos(I, Δ_A+Δ_B) = **−0.372**; the additive term accounts for 82.7% of the summed squared magnitudes.
 Decomposing I into components parallel and perpendicular to the additive term gives 44.5% and
 **55.5%** of its error respectively. Cross-validated over gene pairs, the best attainable
 improvement over I≡0 using scalar and network features is **16.2%** MSE, and a single scalar
@@ -180,7 +180,7 @@ protocol-independent answer, and it is more restrictive than either camp implies
 ### 4.2 Why interaction modelling has stalled
 The non-additive interaction term is not small: at 48.7% of the additive magnitude, and
 systematically anti-correlated with it, it is the second-largest component of a double perturbation
-response. Yet 66.8% of its error lies in the subspace orthogonal to the additive term, and five
+response. Yet 55.5% of its error lies in the subspace orthogonal to the additive term, and five
 independent tests show that the entire family of *static* gene-pair priors — STRING interaction
 weights, GO semantic similarity, co-expression and network topology — cannot predict its direction
 (direction AUC 0.553; adding co-expression makes things worse). A single scalar, the additive
@@ -228,7 +228,7 @@ A practical screening step is to report the ground-truth collapse before claimin
 
 - Norman2019's three split files share identical expression values; "3-seed" statistics measure
   split variation, not biological replication.
-- The reproducibility of the perpendicular interaction component (66.8%) could not be measured on
+- The reproducibility of the perpendicular interaction component (55.5%) could not be measured on
   any available dataset; we therefore cannot distinguish "irreducible noise" from "signal that
   static priors cannot reach".
 - Context conditioning is demonstrated on a chemical/cytokine stimulus with paired cell types;
