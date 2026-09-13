@@ -1,0 +1,42 @@
+  STRING 嵌入命中 2583/5045; 响应库 68 基因
+  幅度校准: |O_pert−μ_ctrl|=2.1959 / 未见基因|Δ̂|=3.0596 → ×0.718
+=== Q1: 未见基因的 kNN 邻居与其自身的 GO 共享显著性（超几何 + BH）===
+  可检验基因 30; 有共享 term 的 29
+  q<0.05: 14 (46.7%)   q<0.10: 16 (53.3%)
+  中位 q = 0.073
+
+  q 最小 12 个:
+  gene   top1  top1_cos  hits  K            p        q
+ HOXB9 HOXA13  0.808409    13 20 3.056694e-07 0.000005
+POU3F2   DLX2  0.838061    13 20 3.056694e-07 0.000005
+ FOXF1   TBX2  0.843557    11 16 3.883911e-06 0.000024
+  SPI1   LYL1  0.705187    13 23 3.982308e-06 0.000024
+  TBX3   TBX2  0.859091    11 16 3.883911e-06 0.000024
+ RREB1   ETS2  0.463657    12 23 1.641750e-05 0.000082
+CDKN1A CDKN1B  0.816718     6  6 5.508549e-05 0.000236
+ FOXL2 HOXA13  0.572849    11 20 1.095618e-04 0.000411
+ MEIS1 HOXA13  0.803832    11 23 6.879180e-04 0.002293
+MAP2K3  MAPK1  0.694800     4  4 1.893939e-03 0.005165
+MAP2K6  MAPK1  0.655367     4  4 1.893939e-03 0.005165
+ IKZF3  PRDM1  0.724386    13 38 8.693572e-03 0.020062
+
+=== Q2: 兜底比例 ===
+  全基因空间无 STRING 嵌入: 0/5045 = 0.0%
+  **未见基因中无嵌入: 0/30 = 0.0%**
+  → 所有 0-seen 目标基因都有 STRING 功能嵌入，检索通道**未被兜底绕过**
+
+=== Q3: 盲评（训练集 68 个已测基因留出 34 个，库只用其余 34 个）===
+       count    mean  median
+grp                         
+邻居不显著      1  0.9843  0.9843
+
+=== Q4: 具体检索案例（top-8 邻居）===
+目标基因         top-8 检索到的已测邻居                                                     GO q
+HOXB9        HOXA13, DLX2, TBX2, ISL2, FOXA1, FOXA3, OSR2, FEV                0.0000
+POU3F2       DLX2, ISL2, FEV, ATL1, TBX2, HOXA13, FOXA3, FOXA1                0.0000
+FOXF1        TBX2, OSR2, HOXA13, DLX2, CITED1, ISL2, FOXA3, FOXA1             0.0000
+SPI1         LYL1, IRF1, PRDM1, CEBPE, CEBPA, CEBPB, ETS2, ATL1               0.0000
+TBX3         TBX2, HOXA13, DLX2, OSR2, CITED1, FOXA1, SNAI1, ETS2             0.0000
+RREB1        ETS2, ELMSAN1, FOXA3, ARID1A, FOXA1, FEV, HOXA13, KMT2A          0.0001
+CDKN1A       CDKN1B, CDKN1C, SNAI1, EGR1, BCL2L11, JUN, TP73, CEBPB           0.0002
+FOXL2        HOXA13, CITED1, FOXA1, TBX2, OSR2, DLX2, FOXA3, PRDM1            0.0004
