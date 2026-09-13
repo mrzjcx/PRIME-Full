@@ -10,13 +10,22 @@ from scipy.stats import ttest_ind
 from prime.data.dataset import PertDataset
 
 METHODS = ['pf_m', 'pf_p', 'v31', 'v33', 'gears', 'additive', 'scgt' ]
-DS = {'Norman2019': ('/workspace/systema/data/norman2019/norman2019_{s}.h5ad', [0, 1, 2]),
-      'ReplogleK562': ('/workspace/systema/data/replogle_k562/reploglek562_{s}.h5ad', [0]),
-      'Adamson2016': ('/workspace/systema/data/adamson2016/adamson2016_{s}.h5ad', [0, 1, 2])}
+import os as _os
+_SMOKE = _os.environ.get('SMOKE')
+DS = {'Norman2019': ('/workspace/systema/data/norman2019/norman2019_{s}.h5ad', [0] if _SMOKE else [0, 1, 2]),
+      }
+if not _SMOKE:
+    DS['ReplogleK562'] = ('/workspace/systema/data/replogle_k562/reploglek562_{s}.h5ad', [0])
+    DS['Adamson2016'] = ('/workspace/systema/data/adamson2016/adamson2016_{s}.h5ad', [0, 1, 2])
 
-def deg_weights(Xp, Xrest):
-    """|t| (vs rest) → minmax → 平方 → 归一化（Mejia et al. §3.3.3）"""
-    t, _ = ttest_ind(Xp, Xrest, axis=0, equal_var=False)
+def _stats(M):
+    n = M.shape[0]
+    return n, M.mean(0), (M.var(0, ddof=1) if n > 1 else np.zeros(M.shape[1], np.float32))
+
+def deg_weights_fast(n1, mu1, var1, n2, mu2, var2):
+    """Welch t 的向量化版（rest 组的 mean/var/n 预计算一次）"""
+    se2 = var1 / max(n1, 1) + var2 / max(n2, 1)
+    t = (mu1 - mu2) / np.sqrt(np.maximum(se2, 1e-12))
     w = np.nan_to_num(np.abs(t), nan=0.0)
     if w.max() > w.min(): w = (w - w.min()) / (w.max() - w.min())
     else: w = np.zeros_like(w)
@@ -39,7 +48,8 @@ for disp, (path, seeds) in DS.items():
         one = [c for c in cs if len([g for g in c.split('+') if g != 'ctrl']) == 1]
         ev = two if two else one                        # Norman 用 2-gene；单基因集用单基因
         if not ev: continue
-        rest = X[~ctrl_m]                                # "rest" = 所有扰动细胞
+        rest = X[~ctrl_m]
+        n_rest, mu_rest, var_rest = _stats(rest)
         for meth in METHODS:
             f = f'results/{disp}_{s}_{meth}_post-pred.csv'
             if not os.path.exists(f): continue
@@ -52,7 +62,8 @@ for disp, (path, seeds) in DS.items():
                 m = te & (cond == c)
                 gt = X[m].mean(0); p = pm[c]
                 dt, dp = gt - mu_all, p - mu_all
-                w = deg_weights(X[m], rest)
+                n_c, mu_c, var_c = _stats(X[m])
+                w = deg_weights_fast(n_c, mu_c, var_c, n_rest, mu_rest, var_rest)
                 wmse.append(float((w * (dt - dp) ** 2).sum()))
                 dw = float((w * dt).sum())
                 den = float((w * (dt - dw) ** 2).sum())
