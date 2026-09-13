@@ -20,7 +20,7 @@
    连续状态坐标把留一细胞状态的泛化 corr 从 0.865 提升到 **0.916（+0.051, p=0.005）**，
    经 5 项对照排除平凡解释；且**离散 one-hot 完全无效**（+0.000）→ 必须用连续坐标。
 2. **[正面] 检索库覆盖度是免费且有效的可信度分数**：分层误差 **3.21×**（Spearman −0.517）。
-3. **[边界] 交互项的 66.8% 在静态先验下不可达**，可证上限 **16.2% MSE**；五次独立检验
+3. **[边界] 交互项的 55.5% 在静态先验下不可达**，可证上限 **16.2% MSE**；五次独立检验
    证明网络/GO/共表达先验预测不了交互**方向**。
 4. **[边界] 标准协议使共形校准结构性不可行**：0-seen 下覆盖率 **0%**（名义 90%），
    根因是校准集与测试集的覆盖度分布不重叠。
@@ -42,7 +42,7 @@
 > has appeared unreliable. **(i)** The non-additive interaction term is large — its magnitude is 48.7% of the
 > additive term and it is systematically *anti-correlated* with it (cos = −0.372) — but only a
 > narrow slice of it is reachable from static gene-pair priors: decomposing the interaction into
-> components parallel and perpendicular to the additive term shows that 66.8% of its error lies in
+> components parallel and perpendicular to the additive term shows that 55.5% of its error lies in
 > the perpendicular component, and the best predictor over STRING, GO, co-expression and network
 > topology features is a single scalar, the additive magnitude ‖Δ_A+Δ_B‖, capping achievable
 > improvement at **16.2%** MSE. **(ii)** This negative result is robust: five independent tests
@@ -69,7 +69,7 @@
 
 | 文献 | 他们做了什么 | 我们补了什么 |
 |---|---|---|
-| **Ahlmann-Eltze 2025** (Nat Methods) — 深度模型打不过加性基线 | 证明"赢不了"，报告 4.06% 基因值显著非加性 | **为什么**赢不了：交互项 66.8% 在垂直分量、静态先验上限 16.2% |
+| **Ahlmann-Eltze 2025** (Nat Methods) — 深度模型打不过加性基线 | 证明"赢不了"，报告 4.06% 基因值显著非加性 | **为什么**赢不了：交互项 55.5% 在垂直分量、静态先验上限 16.2% |
 | **Mejia 2025** (ICML) — 指标未校准导致 mode collapse | 提出 WMSE / R²_w + 正负基线 | 在他们指标下发现**第三种失效模式（过度离散）**；并给出 Replogle 上所有方法 R²_w 严重为负 |
 | **Miller 2025 / Heidari 2026** — 指标坏了，校准后深度模型能赢 | 指出指标缺陷 | 我们的结果**独立复现**其前提（GEARS 校准后 R²_w = −0.486），并进一步指出**边界**而非仅指标 |
 | **Systema 2026** (Nat Biotech) — systematic variation 抬高指标 | 分离真实扰动信号 | 用其官方指标 + 我们的质心判别双口径，给出**逐组件的定量上限**；并发现**协议使共形校准不可行** |
@@ -115,7 +115,7 @@
 
 ### 第 4 章 结果 B：交互项很大，但静态先验只能触及 16.2%
 - 图 1：`‖I‖/‖Δ_A+Δ_B‖ = 0.487`（首次报告）+ `cos(I, add) = −0.372`
-- 图 2：几何分解 —— `I_par` 33.2% / `I_perp` 66.8%
+- 图 2：几何分解 —— `I_par` 44.5% / `I_perp` 55.5%
 - 表 1：特征消融（`I≡0` 0% → 全局平均 7.31% → `‖add‖` 15.81% → 7 特征 16.22%）
 - **五次独立检验的汇总表**（方向 AUC / 逐 split / 模型内 / 边际贡献 / 共表达）
 
@@ -137,7 +137,7 @@
 
 ### 第 8 章 讨论与边界
 - **可预测的**：加性项、响应落点判别（centroid_rank 0.0662 为全项目最优）、覆盖度
-- **不可预测的（当前先验下）**：交互项方向（66.8% 垂直分量，16.2% 上限）
+- **不可预测的（当前先验下）**：交互项方向（55.5% 垂直分量，16.2% 上限）
 - **⚠️ 需限定条件**：状态条件化只在**含配对状态变化**的数据上有效；
   弱效应数据（Tian）上检索法三重口径全面劣于常数基线（发现 12）
 - **协议限制**：共形覆盖率不可得；Norman 三 split 表达值相同 ⇒ "3-seed"不是生物学重复
@@ -152,7 +152,7 @@
 
 | 审稿人可能说 | 应对 |
 |---|---|
-| "这只是又一个负结果" | 我们提供的是**可证上界**（16.2%）与**几何分解**（66.8% 垂直）——不是"某模型输了"，而是"这类方法最多能到多少" |
+| "这只是又一个负结果" | 我们提供的是**可证上界**（16.2%）与**几何分解**（55.5% 垂直）——不是"某模型输了"，而是"这类方法最多能到多少" |
 | "共形失败是你实现不好" | 我们给出**根因**（覆盖度分布不重叠）与**三种构造的对照**，并证明是协议结构问题；2-seen 子集覆盖 97.7% 说明机制本身正确 |
 | "16.2% 只是你的特征不够好" | 我们已测 5 类特征（STRING/GO/共表达/拓扑/幅度），并在发现 11 中给出**共表达也有害**；且理论上 I_perp 需要基因对特异机制知识，而这类知识的公开来源（共表达/PPI/GO）已全部覆盖 |
 | "Replogle R²_w 为负说明你方法太弱" | 所有方法都为负（含 GEARS），这正是我们的论点：**标准协议下的指标不能区分方法** |

@@ -21,15 +21,21 @@ print(f'样本 {len(I)} 对; ‖I‖均值 {np.linalg.norm(I,axis=1).mean():.3f}
 q = pd.read_csv('results/interaction_quant.csv')
 cos_ia = q['cos_I_add'].values          # cos(I, add) 逐条件
 # ‖I_par‖ = ‖I‖·|cos| ; ‖I_perp‖ = ‖I‖·sqrt(1-cos²)
-nI = np.linalg.norm(I, axis=1)
-npar = nI * np.abs(cos_ia[:len(nI)])
-nperp = nI * np.sqrt(np.clip(1 - cos_ia[:len(nI)]**2, 0, None))
-tot = np.sum(nI**2)
+# ⚠️ 修正: 原实现把 interaction_head 的 113 对 ‖I‖ 与 interaction_quant 的 171 条 cos
+#    混用（取前 113 行）→ 得到错误的 0.668/0.332。几何分解必须在**同一套样本**上做。
+#    这里统一改用 interaction_quant 的 171 条（唯一同时含 ‖I‖ 与 add 方向的一套）。
+nI_q = q['n_I'].values
+cos_q = q['cos_I_add'].values
+nI = nI_q
+npar = nI_q * np.abs(cos_q)
+nperp = nI_q * np.sqrt(np.clip(1 - cos_q**2, 0, None))
+tot = np.sum(nI_q**2)
+print(f'注: 用 {len(nI_q)} 条（interaction_quant，含 add 方向）做几何分解')
 print(f'\n=== 分解（逐条件，n={len(nI)}）===')
 print(f'  ‖I‖²     总量        : {tot:.1f}')
 print(f'  ‖I_par‖² 占总 MSE 比例 : {np.sum(npar**2)/tot:.4f}')
 print(f'  ‖I_perp‖²占总 MSE 比例 : {np.sum(nperp**2)/tot:.4f}   ← 需要基因对特异知识')
-print(f'  平均 |cos(I, add)|     : {np.mean(np.abs(cos_ia[:len(nI)])):.3f}')
+print(f'  平均 |cos(I, add)|     : {np.mean(np.abs(cos_q)):.3f}')
 
 print(f'\n=== 用最强标量特征集能解释多少？（5 折 CV，10 次划分）===')
 Z = StandardScaler().fit_transform(X)

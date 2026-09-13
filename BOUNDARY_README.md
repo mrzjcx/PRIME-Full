@@ -37,7 +37,7 @@ python3 analysis/coverage_figure.py          # 图 3
 | 论文结果 | 脚本 | 产物 |
 |---|---|---|
 | 3.1 连续状态坐标泛化（+0.0493, p=0.0004） | `experiments/kang_care_eval.py`、`audit_probe/kang_context_test.py`、`_robust.py` | `KANG_CARE_RESULTS.md`、`figures/kang_context.png` |
-| 3.2 交互项 48.7% / −0.372 / 66.8% / 16.2% 上限 | `audit_probe/interaction_quant.py`、`interaction_ceiling.py`、`interaction_head_perseed.py` | `figures/interaction_boundary.png`、`FIVE_TESTS.md` |
+| 3.2 交互项 48.7% / −0.372 / 55.5% / 16.2% 上限 | `audit_probe/interaction_quant.py`、`interaction_ceiling.py`、`interaction_head_perseed.py` | `figures/interaction_boundary.png`、`FIVE_TESTS.md` |
 | 3.3 覆盖度可信度（3.21×, Spearman −0.517） | `audit_probe/conformal_coverage.py`、`analysis/coverage_figure.py` | `figures/coverage_reliability.png` |
 | 3.4 共形覆盖率结构性不可得（0% vs 90%） | `audit_probe/conformal_coverage.py`、`conformal_fix.py` | 同上图 (C) |
 | 3.5 第三种失效模式 + 弱效应反转 | `audit_probe/calibrated_metrics.py` | `results/calibrated_metrics.csv` |

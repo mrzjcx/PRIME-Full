@@ -21,7 +21,7 @@ print('\n已保存 results/FIVE_TESTS.csv')
 # ── 图: 交互项几何分解 + 可预测性阶梯 ──
 fig, ax = plt.subplots(1, 2, figsize=(11, 4.2))
 # 左: 几何分解
-parts = [33.2, 66.8]
+parts = [44.5, 55.5]
 labels = ['$I_{par}$\n(parallel to $\\Delta_A+\\Delta_B$)\nreachable by scalars',
           '$I_{perp}$\n(perpendicular)\nneeds pair-specific mechanism']
 colors = ['#4C72B0', '#C44E52']

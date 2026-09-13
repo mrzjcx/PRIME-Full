@@ -23,7 +23,7 @@ which we identify as the reason context conditioning has appeared unreliable.
 **(2)** The non-additive interaction term is large — its magnitude is **48.7%** of the additive term
 and it is systematically *anti-correlated* with it (cos = −0.372) — yet only a narrow slice is
 reachable from static gene-pair priors: decomposing the interaction into components parallel and
-perpendicular to the additive term shows **66.8%** of its error lies in the perpendicular component,
+perpendicular to the additive term shows **55.5%** of its error lies in the perpendicular component,
 and the best predictor over STRING, GO, co-expression and network topology is a single scalar, the
 additive magnitude ‖Δ_A+Δ_B‖, capping achievable improvement at **16.2%** MSE. Five independent
 tests confirm that static gene-pair knowledge does not predict interaction *direction*.
@@ -129,8 +129,8 @@ state. (Fig. 2.)
 ### 3.2 The interaction term is large but mostly unreachable from static priors
 Across 113 measured double perturbations, ‖I(A,B)‖ / ‖Δ_A+Δ_B‖ = **0.487** (median 0.444) and
 cos(I, Δ_A+Δ_B) = **−0.372**; the additive term accounts for 80.6% of the summed squared magnitudes.
-Decomposing I into components parallel and perpendicular to the additive term gives 33.2% and
-**66.8%** of its error respectively. Cross-validated over gene pairs, the best attainable
+Decomposing I into components parallel and perpendicular to the additive term gives 44.5% and
+**55.5%** of its error respectively. Cross-validated over gene pairs, the best attainable
 improvement over I≡0 using scalar and network features is **16.2%** MSE, and a single scalar
 (‖Δ_A+Δ_B‖) already attains 15.81%. Five independent tests show that static gene-pair knowledge
 does not predict interaction *direction*: direction AUC 0.553; per-split ridge ablations negative
