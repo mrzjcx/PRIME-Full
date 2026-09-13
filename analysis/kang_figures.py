@@ -95,6 +95,17 @@ ax[2].set_ylim(-0.020, 0.062)
 for r, v in zip(bb, vals):
     y = v + (0.0025 if v >= 0 else -0.006)
     ax[2].text(r.get_x()+r.get_width()/2, y, f'{v:+.3f}', ha='center', fontsize=7.5)
+# 附加: 适用边界（R vs gain）
+try:
+    bd = pd.read_csv('results/context_boundary.csv')
+    ax2 = fig.add_axes([0.86, 0.15, 0.12, 0.35])
+    ax2.scatter(bd['R'], bd['gain'], s=42, c=['#4C72B0', '#C44E52', '#7EA6E0'], edgecolors='k', lw=0.4, zorder=3)
+    ax2.axhline(0, c='k', lw=0.6)
+    ax2.set_xlabel('R', fontsize=7); ax2.set_ylabel('gain', fontsize=7)
+    ax2.set_title('(D) boundary', fontsize=8)
+    ax2.tick_params(labelsize=6.5)
+except Exception as e:
+    print('boundary panel skipped:', e)
 plt.tight_layout(); os.makedirs('figures', exist_ok=True)
 plt.savefig('figures/kang_context.png', dpi=170, bbox_inches='tight')
 print('已保存 results/kang_loso.csv, results/kang_robustness.csv, KANG_TESTS.md, figures/kang_context.png')

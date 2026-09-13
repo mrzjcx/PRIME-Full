@@ -52,6 +52,14 @@ condition; a single scalar) −0.026; a discrete one-hot encoding **+0.000** (st
 unusable under LOSO, since an unseen type's encoding is the zero vector); the continuous coordinate
 +0.049; shuffled state labels −0.023. Only the continuous coordinate helps.
 
+**(D)** Boundary condition. Gain against the state-effect signal-to-noise ratio
+R = mean‖Δ_i − Δ_j‖ / within-condition sampling noise, for three paired designs: Kang
+(R = 5.38, gain +0.049, p = 0.005), SciPlex2 clustered on all cells (R = 2.18, +0.003, p = 0.95)
+and SciPlex2 clustered on vehicle cells only (R = 3.89, +0.011, p = 0.58). Paired design is
+necessary but not sufficient; the benefit requires a sufficiently high state-effect SNR.
+Note also that clustering all cells (treated and untreated together) makes "cell states" partly
+defined by the perturbation: in SciPlex2, 6 of 10 clusters are >80% dominated by a single drug.
+
 ---
 
 ## Figure 3 — `figures/coverage_reliability.png`
