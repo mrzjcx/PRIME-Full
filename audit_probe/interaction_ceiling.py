@@ -15,11 +15,11 @@ X = np.load('results/interaction_head_X.npy')      # [113,7] 最后一列是 ‖
 I = np.load('results/interaction_head_I.npy')      # [113,5045] 实测交互项
 n_add = X[:, -1]
 print(f'[CV 上限] interaction_head: {len(I)} 对, ‖I‖均值 {np.linalg.norm(I,axis=1).mean():.3f}')
-print(f'[几何分解] interaction_quant: {len(q)} 条（唯一同时含 ‖I‖ 与 add 方向的一套）')
 
 # 需要 additive 向量本身 → 用 ‖add‖ 与 I 的夹角无法直接算平行分量（缺方向）
 # 但我们有: I·add = ‖I‖‖add‖cosθ。上一轮已算过 cos(I,add)≈-0.372（存在 results/interaction_quant.csv）
-q = pd.read_csv('results/interaction_quant.csv')
+q = pd.read_csv('results/interaction_quant.csv')     # 171 条，唯一含 add 方向的一套
+print(f'[几何分解] interaction_quant: {len(q)} 条（含 add 方向，几何分解在此之上做）')
 cos_ia = q['cos_I_add'].values          # cos(I, add) 逐条件
 # ‖I_par‖ = ‖I‖·|cos| ; ‖I_perp‖ = ‖I‖·sqrt(1-cos²)
 # ⚠️ 修正: 原实现把 interaction_head 的 113 对 ‖I‖ 与 interaction_quant 的 171 条 cos

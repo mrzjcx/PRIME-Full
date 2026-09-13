@@ -1,0 +1,20 @@
+SciPlex3: (173172, 44544); vehicle 3927; drugs 768
+  选取高变基因…
+  保留 3000 个基因
+  跨 ≥2 plate 且各 ≥20 细胞的 drug_dose: 746
+
+=== SciPlex3 ===
+  跨 plate 的 Δ 差异均值: 8.2632
+  组内抽样噪声:          6.6731
+  **R = 1.238**
+  注: 这里"状态"是 culture plate（技术重复性质），不是真正的生物学状态 →
+      R 接近 1 表示 plate 间差异与抽样噪声同量级（= 无真实状态效应）
+
+=== 边界曲线（4 点）===
+                dataset      R   gain     p
+     Kang2017 (刺激×细胞类型) 5.3759 0.0493 0.005
+ SciPlex2 (原 louvain 簇) 2.1828 0.0030 0.950
+SciPlex2 (仅 vehicle 聚类) 3.8892 0.0110 0.580
+   SciPlex3 (plate 作状态) 1.2383    NaN   NaN
+
+  Pearson(R, gain) = +0.921（3 点）
