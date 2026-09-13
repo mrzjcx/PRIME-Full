@@ -53,10 +53,15 @@ unusable under LOSO, since an unseen type's encoding is the zero vector); the co
 +0.049; shuffled state labels −0.023. Only the continuous coordinate helps.
 
 **(D)** Boundary condition. Gain against the state-effect signal-to-noise ratio
-R = mean‖Δ_i − Δ_j‖ / within-condition sampling noise, for three paired designs: Kang
-(R = 5.38, gain +0.049, p = 0.005), SciPlex2 clustered on all cells (R = 2.18, +0.003, p = 0.95)
-and SciPlex2 clustered on vehicle cells only (R = 3.89, +0.011, p = 0.58). Paired design is
-necessary but not sufficient; the benefit requires a sufficiently high state-effect SNR.
+R = mean‖Δ_i − Δ_j‖ / within-condition sampling noise, for four paired designs: Kang
+(R = 5.38, gain +0.049, p = 0.005), SciPlex2 clustered on all cells (R = 2.18, +0.003, p = 0.95),
+SciPlex2 clustered on vehicle cells only (R = 3.89, +0.011, p = 0.58), and SciPlex3 with
+culture plate as the "state" (grey square; R = 1.24, gain not defined — only two plates, so
+leave-one-state-out training leaves a single state). The grey point serves as a *validity check on
+R itself*: culture plates are technical replicates of the same cell line, so their effects should be
+indistinguishable from sampling noise, and indeed R ≈ 1. Across the three designs where a gain is
+measurable, gain rises monotonically with R (Pearson r = +0.92). Paired design is necessary but not
+sufficient; the benefit requires a sufficiently high state-effect SNR.
 Note also that clustering all cells (treated and untreated together) makes "cell states" partly
 defined by the perturbation: in SciPlex2, 6 of 10 clusters are >80% dominated by a single drug.
 
