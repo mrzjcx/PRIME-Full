@@ -1,0 +1,74 @@
+Norman2019 s0 done
+Norman2019 s1 done
+Norman2019 s2 done
+  [扩展基因空间] +675 个非 HVG 扰动基因
+ReplogleK562 s0 done
+Adamson2016 s0 done
+Adamson2016 s1 done
+Adamson2016 s2 done
+ReplogleRPE1 s0 done
+TianCRISPRi s0 done
+TianCRISPRi s1 done
+TianCRISPRi s2 done
+TianCRISPRa s0 done
+TianCRISPRa s1 done
+TianCRISPRa s2 done
+
+===== 校准后指标 + mode collapse（跨 seed 平均）=====
+--- Norman2019 ---
+                  R2w    WMSE  collapse_pred  collapse_true    n
+method                                                          
+additive       0.4204  0.0174         0.2289         0.0558  227
+gears         -0.4857  0.0239         0.5469         0.0558  227
+matching-mean  0.2801  0.0228         0.1988         0.0558  227
+nonctl-mean   -0.0567  0.0375         1.0000         0.0558  227
+pf_m           0.4711  0.0167         0.1030         0.0558  227
+pf_p           0.4716  0.0169         0.0866         0.0558  227
+v31            0.4544  0.0171         0.1214         0.0558  227
+v33            0.4767  0.0167         0.1315         0.0558  227
+
+--- ReplogleK562 ---
+           R2w    WMSE  collapse_pred  collapse_true    n
+method                                                   
+gears  -3.3538  0.1284         0.2253         0.0091  272
+pf_m   -3.0289  0.1249         0.0526         0.0091  272
+pf_p   -3.0111  0.1245         0.0574         0.0091  272
+v31    -3.0916  0.1255         0.0080         0.0091  272
+
+--- Adamson2016 ---
+           R2w    WMSE  collapse_pred  collapse_true   n
+method                                                  
+gears  -0.0324  0.1111         0.6827         0.0127  63
+pf_m    0.0906  0.0937         0.0273         0.0127  63
+pf_p    0.0715  0.0948         0.0669         0.0127  63
+v31     0.1055  0.0935         0.0526         0.0127  63
+
+--- ReplogleRPE1 ---
+                  R2w    WMSE  collapse_pred  collapse_true    n
+method                                                          
+additive      -1.3837  0.0491         1.0000         0.0051  527
+matching-mean -1.4600  0.0483         1.0000         0.0051  527
+nonctl-mean   -1.4600  0.0483         1.0000         0.0051  527
+pf_m          -1.0521  0.0391         0.1100         0.0051  527
+pf_p          -1.0493  0.0391         0.1144         0.0051  527
+
+--- TianCRISPRi ---
+                  R2w    WMSE  collapse_pred  collapse_true    n
+method                                                          
+additive      -0.1760  0.0005         1.0000        -0.0058  138
+matching-mean -0.1779  0.0005         1.0000        -0.0058  138
+nonctl-mean   -0.1779  0.0005         1.0000        -0.0058  138
+pf_m          -0.2803  0.0005         0.2202        -0.0058  138
+pf_p          -0.2903  0.0005         0.1710        -0.0058  138
+pf_p_calib    -0.6710  0.0005         0.2868        -0.0058  138
+
+--- TianCRISPRa ---
+                  R2w    WMSE  collapse_pred  collapse_true   n
+method                                                         
+additive      -0.0696  0.0016         1.0000          0.048  75
+matching-mean -0.1167  0.0015         1.0000          0.048  75
+nonctl-mean   -0.1167  0.0015         1.0000          0.048  75
+pf_m          -0.1070  0.0017         0.2481          0.048  75
+pf_p          -0.1771  0.0017         0.1715          0.048  75
+pf_p_calib    -0.8068  0.0017         0.1224          0.048  75
+
