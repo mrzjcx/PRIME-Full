@@ -78,7 +78,7 @@ that survive into CARE, a training-free estimator.
 ### 2.1 Protocol and datasets
 Seven datasets under one protocol: Norman2019 (combinatorial CRISPRa), Adamson2016 (CRISPRi),
 Replogle K562 and Replogle RPE1 (genome-scale CRISPRi), Tian CRISPRi and CRISPRa (scPerturb),
-and Kang 2018 (paired stimulation × ten PBMC cell types, used for the context experiments).
+and Kang et al. 2017 (paired stimulation × ten PBMC cell types, used for the context experiments).
 Splits follow the published simulation protocol (75/25 perturbation-gene partition, control cells
 in training only). New datasets were converted from scPerturb with the official processing recipe;
 we note that the three Norman2019 split files share **identical expression values**, so
@@ -116,7 +116,7 @@ guarantee to it (§3.4).
 ## 3. Results
 
 ### 3.1 Continuous context coordinates generalise across cell states
-Kang 2018 pairs one stimulus (IFN-β) with ten PBMC cell types (185–2215 cells per condition).
+Kang et al. (2017) pairs one stimulus (IFN-β) with ten PBMC cell types (185–2215 cells per condition).
 Responses are similar but far from identical across states (mean pairwise cosine 0.783); the
 between-state difference in Δ is **5.38×** the within-condition sampling noise, and the
 state-specific component accounts for 28.4% of ‖Δ‖². Under leave-one-cell-type-out evaluation,
@@ -270,7 +270,7 @@ A practical screening step is to report the ground-truth collapse before claimin
 12. Li L, et al. A systematic comparison of single-cell perturbation response prediction models.
     **Science Advances** 12:eaed3414 (2026). doi:10.1126/sciadv.aed3414
 13. Kang HM, et al. Multiplexed droplet single-cell RNA-sequencing using natural genetic variation.
-    **Nature Biotechnology** 36:89–94 (2018). doi:10.1038/nbt.4042
+    **Nature Biotechnology** 36:89–94 (2017, online 2017-12-18). doi:10.1038/nbt.4042
 14. Peidli S, et al. scPerturb: harmonized single-cell perturbation data. **Nature Methods**
     21:531–540 (2024). doi:10.1038/s41592-023-02144-y
 15. Cui H, et al. scGPT: toward building a foundation model for single-cell multi-omics using
