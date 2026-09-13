@@ -130,6 +130,27 @@ state labels removes the gain (−0.012), a cell-count covariate does not help (
 discrete one-hot encoding gives exactly **+0.000** because it cannot be evaluated for an unseen
 state. (Fig. 2.)
 
+**Boundary of the effect.** A paired design is necessary but not sufficient. We quantified the
+state-effect signal-to-noise ratio R = mean‖Δ_i − Δ_j‖ / within-condition sampling noise for four
+paired designs, and measured the LOSO gain where a gain is definable
+(Fig. 2D, Supplementary S2):
+
+| paired design | R | gain | p |
+|---|---|---|---|
+| Kang 2017 (stimulus × ten PBMC cell types) | **5.38** | **+0.049** | **0.005** |
+| SciPlex2, states clustered on vehicle cells only | 3.89 | +0.011 | 0.58 |
+| SciPlex2, states clustered on all cells | 2.18 | +0.003 | 0.95 |
+| SciPlex3, culture plate as the "state" | **1.24** | not definable | — |
+
+Two features of this table matter. First, gain rises monotonically with R (Pearson r = +0.92 across
+the three designs where a gain is definable): context conditioning helps only when the state effect
+is large relative to measurement noise, which explains why it appears unreliable in the literature
+without any modelling failure. Second, the SciPlex3 row is a *validity check on R itself*: culture
+plates are technical replicates of the same cell line, so their effects should be indistinguishable
+from sampling noise, and indeed R ≈ 1 — establishing that R measures state-effect strength rather
+than an artefact of our construction. (The gain is not definable there because with only two plates,
+leave-one-state-out training retains a single state.)
+
 ### 3.2 The interaction term is large but mostly unreachable from static priors
 Across 113 measured double perturbations, ‖I(A,B)‖ / ‖Δ_A+Δ_B‖ = **0.487** (median 0.444) and
 cos(I, Δ_A+Δ_B) = **−0.372**; the additive term accounts for 82.7% of the summed squared magnitudes.
@@ -203,7 +224,12 @@ significant gain (+0.011, p = 0.58). We therefore report R alongside the gain, a
 "cell states" obtained by clustering all cells (treated and untreated together) are partly defined
 by the perturbation itself — in SciPlex2, 6 of 10 clusters are >80% dominated by a single drug.
 A discrete state label contributes exactly nothing, because it cannot be evaluated for a state that
-was never seen. We therefore suggest that the repeated finding that context-conditioned models
+was never seen. Second, the benefit is bounded by a measurable property of the data rather than by
+model capacity: across four paired designs the gain tracks the state-effect signal-to-noise ratio
+R (r = +0.92 where measurable), ranging from +0.049 at R = 5.4 to no measurable gain at R ≤ 3.9.
+A paired design with technical rather than biological state variation (culture plates, R = 1.24)
+sits exactly where it should — at the noise floor — which validates R as a diagnostic that can be
+computed *before* attempting context conditioning. We therefore suggest that the repeated finding that context-conditioned models
 generalise poorly is partly an artefact of *how context is encoded and evaluated*: benchmarks built
 from a single cell line contain no paired state variation, so context can neither help nor be
 measured. Benchmarks that do contain paired designs should report leave-one-context-out results.
