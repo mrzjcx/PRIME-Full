@@ -97,7 +97,7 @@ vals = [0.0, b_n.mean()-a_n.mean(), 0.0, b_c.mean()-a_c.mean(), b_s.mean()-a_s.m
 cols = ['#999999', '#C44E52', '#C44E52', '#4C72B0', '#C44E52']
 bb = ax[2].bar(range(len(vals)), vals, color=cols, edgecolor='k', lw=0.3)
 ax[2].axhline(0, c='k', lw=0.7); ax[2].set_xticks(range(len(names)))
-ax[2].set_xticklabels(names, fontsize=7.5)
+ax[2].set_xticklabels(names, fontsize=7, rotation=32, ha='right')
 ax[2].set_ylabel('gain over global-mean baseline (corr)')
 ax[2].set_title('(C) Five controls: only continuous\ncoordinates help', fontsize=9.5)
 ax[2].set_ylim(-0.020, 0.062)
@@ -107,18 +107,36 @@ for r, v in zip(bb, vals):
 # (D) 适用边界: R vs gain
 try:
     bd = pd.read_csv('results/context_boundary.csv')
-    labs = ['Kang2017', 'SciPlex2\n(all cells)', 'SciPlex2\n(vehicle only)']
-    cols = ['#4C72B0', '#C44E52', '#7EA6E0']
+    # 按数据集名映射颜色/标签（不依赖行序或数量，避免索引错位）
+    COLOR = {'Kang2017 (刺激×细胞类型)': '#4C72B0',
+             'SciPlex2 (原 louvain 簇)': '#C44E52',
+             'SciPlex2 (仅 vehicle 聚类)': '#7EA6E0',
+             'SciPlex3 (plate 作状态)': '#999999'}
+    SHORT = {'Kang2017 (刺激×细胞类型)': 'Kang2017\n(biological states)',
+             'SciPlex2 (原 louvain 簇)': 'SciPlex2\n(all cells)',
+             'SciPlex2 (仅 vehicle 聚类)': 'SciPlex2\n(vehicle only)',
+             'SciPlex3 (plate 作状态)': 'SciPlex3\n(plate = technical)'}
     a4 = ax[3]
-    a4.scatter(bd['R'], bd['gain'], s=70, c=cols, edgecolors='k', lw=0.5, zorder=3)
-    for i, r in bd.iterrows():
-        a4.annotate(labs[i], (r['R'], r['gain']), textcoords='offset points',
-                    xytext=(6, 5 if r['gain'] > 0 else -14), fontsize=7)
+    for _, r in bd.iterrows():
+        name = r['dataset']; col = COLOR.get(name, '#777777'); lab = SHORT.get(name, name)
+        if np.isnan(r['gain']):
+            a4.scatter([r['R']], [0.004], s=70, c=col, edgecolors='k', lw=0.5, marker='s', zorder=3)
+            a4.annotate(lab + '\nR$\\approx$1: no state effect', (r['R'], 0.004),
+                        textcoords='offset points', xytext=(-14, 16), fontsize=6.5,
+                        color='#555555', ha='left')
+        else:
+            a4.scatter([r['R']], [r['gain']], s=70, c=col, edgecolors='k', lw=0.5, zorder=3)
+            # 紧凑点错位，避免标签互相压盖
+            OFF = {2.183: (-8, -20), 3.889: (8, 4), 5.376: (8, 2)}
+            dx, dy = OFF.get(round(r['R'], 3), (7, 4))
+            a4.annotate(lab, (r['R'], r['gain']), textcoords='offset points',
+                        xytext=(dx, dy), fontsize=7,
+                        ha='right' if dx < 0 else 'left')
     a4.axhline(0, c='k', lw=0.7, ls='--')
     a4.set_xlabel('state-effect SNR  R', fontsize=8.5)
     a4.set_ylabel('gain over global-mean (corr)')
     a4.set_title('(D) Boundary: paired design is\nnecessary but not sufficient', fontsize=9.5)
-    a4.set_ylim(-0.012, 0.062); a4.set_xlim(1.4, 6.1)
+    a4.set_ylim(-0.014, 0.070); a4.set_xlim(0.7, 6.2)
 except Exception as e:
     print('boundary panel skipped:', e)
 fig.suptitle('Continuous cell-state coordinates generalise across states — within a measurable boundary',
