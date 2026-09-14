@@ -44,6 +44,8 @@ python3 analysis/coverage_figure.py          # 图 3
 | 7 数据集双/三口径表 | `audit_probe/dual_metrics.py`、`summarize_dual.py` | `DUAL_METRICS_SUMMARY.md` |
 | 新数据集接入（Tian/RPE1） | `audit_probe/prepare_new_datasets.py` | `data_new/`（gitignored） |
 | 交互项判定与修正 | `audit_probe/interaction_head_cv.py`、`interaction_head_controls.py`、`interaction_head_robust.py` | — |
+| 状态条件化边界（4 配对设计） | `audit_probe/context_boundary.py`、`sciplex3_boundary.py` | `CONTEXT_BOUNDARY.md`、图 2(D) |
+| **交接文档数字核对** | `analysis/verify_handoff.py` | 22 项 |
 
 ---
 

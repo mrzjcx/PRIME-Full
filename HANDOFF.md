@@ -35,7 +35,7 @@ CARE（Context-Aware Retrieval Estimator）**，并把每一步的失败与纠�
 | `PAPER_PLAN.md` | 论文方案（定位、差异化表、9 章大纲、审稿反驳应对） |
 | `FIGURE_LEGENDS.md` | 3 张图的完整图注 + 补充材料 S1–S6 索引 |
 | `SUBMISSION_CHECKLIST.md` | 投稿前 10 项已完成 / 8 项待办 / 3 件必须在投稿信说明的事 |
-| `RESEARCH_DIRECTION.md` | **13 条实测发现**（1/2/3/3b/4/6/9/10/11/12/13/14，编号因历史原因不连号） |
+| `RESEARCH_DIRECTION.md` | **12 条实测发现**（编号 1/2/3/3b/4/6/9/10/11/12/13/14；缺 5/7/8 为历史跳号） |
 | `LESSONS.md` | **7 次评估错误**——每一次都让结果偏向支持我们的方法 |
 | `BOUNDARY_README.md` | 可发布仓库入口：快速开始 + 结果→脚本→产物对照 + 设计决策依据 |
 | `care/` | CARE 模型（4 个源文件 + 12 项测试，含 Kang 集成测试）—— 结构见 §8 |

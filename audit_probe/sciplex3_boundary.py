@@ -59,13 +59,14 @@ print(f'  **R = {R3:.3f}**')
 print(f'  注: 这里"状态"是 culture plate（技术重复性质），不是真正的生物学状态 →')
 print(f'      R 接近 1 表示 plate 间差异与抽样噪声同量级（= 无真实状态效应）')
 
-# 汇总四行
-prev = pd.read_csv('results/context_boundary.csv')
+# 汇总: 若主脚本已生成前三行则合并，否则单独存一份（避免被覆盖后丢失）
+base = pd.read_csv('results/context_boundary.csv') if os.path.exists('results/context_boundary.csv') else pd.DataFrame()
 new = pd.DataFrame([dict(dataset='SciPlex3 (plate 作状态)', mean_diff=float(np.mean(diffs)),
                          noise=float(np.mean(noises)), R=R3, n_units=len(diffs),
                          gain=np.nan, p=np.nan,
                          note='仅 2 个 plate → 无法留一状态；plate 为技术性重复')])
-out = pd.concat([prev, new], ignore_index=True)
+new = new.reindex(columns=list(base.columns)) if len(base) else new
+out = pd.concat([base, new], ignore_index=True).drop_duplicates('dataset', keep='last')
 out.to_csv('results/context_boundary.csv', index=False)
 print(f'\n=== 边界曲线（4 点）===')
 print(out[['dataset', 'R', 'gain', 'p']].round(4).to_string(index=False))

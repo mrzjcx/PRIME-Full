@@ -170,9 +170,11 @@ monotonically with the number of unseen genes (2-seen 1.000, 1-seen 0.840, 0-see
 The score is computed as a by-product of retrieval and therefore costs nothing. (Fig. 3.)
 
 ### 3.4 Conformal coverage guarantees are structurally unavailable
-At α = 0.10, empirical coverage on zero-seen combinatorial conditions is **0%** (nominal 90%),
-and coverage degrades monotonically with unseen-gene degree (2-seen 97.7%, 1-seen 57.7%,
-0-seen **14.3%**). The cause is structural: in the standard simulation split, every training-set
+At α = 0.10, empirical coverage on zero-seen combinatorial conditions is far below nominal.
+With the **simulated-held-out-gene** calibration set (§3.3's constructive fix) coverage degrades
+monotonically with unseen-gene degree — 2-seen **97.7%**, 1-seen 57.7%, 0-seen **14.3%**
+(overall 57.3%) — while a calibration set built from **measured training pairs** (coverage
+distribution 1.000, versus 0.752 in the test conditions) yields **0%** coverage everywhere. The cause is structural: in the standard simulation split, every training-set
 double perturbation has both genes measured, so any calibration set built from it has coverage
 ≈ 1.0, whereas 81% of test conditions contain an unseen gene. Three calibration-set constructions
 (measured training pairs; a held-out gene paired with a measured gene; pseudo-zero-seen single
