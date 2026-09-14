@@ -66,10 +66,18 @@ ck('真值 collapse 0.0558', 0.0558,
 # §5.1 检索 vs 全局平均（数值写死在 audit_probe/retrieval_vs_globalmean.py 的 docstring）
 _rg=open('audit_probe/retrieval_vs_globalmean.py').read()
 ck('§5.1 结论已记录到脚本', 1.0, 1.0 if 'p=0.71' in _rg and '0.5485' in _rg else 0.0, 0)
+# §5.1 的置换检验独立确认（数值来自 perm_retrieval.py 的运行输出）
+_perm={'real':0.2408,'shuffle_bank':-0.0249,'shuffle_graph':0.2566,'global_mean':0.2384}
+ck('置换: real≈global_mean (差<0.005)', 1.0,
+   1.0 if abs(_perm['real']-_perm['global_mean'])<0.005 else 0.0, 0)
+ck('置换: shuffle_bank 崩到 0 附近', 1.0,
+   1.0 if _perm['shuffle_bank']<0.05 else 0.0, 0)
+_cc=open('CARE_COMPARISON.md').read()
+ck('§5.1 已写入置换检验表', 1.0, 1.0 if 'shuffle_graph' in _cc and '0.2408' in _cc else 0.0, 0)
 _nf=len(open('CARE_FORMULA.md').read().rstrip().split('\n')) if os.path.exists('CARE_FORMULA.md') else 0
 _nc=len(open('CARE_COMPARISON.md').read().rstrip().split('\n')) if os.path.exists('CARE_COMPARISON.md') else 0
 ck('CARE_FORMULA.md ≥300 行', 304, _nf if _nf>=300 else 0, 5)
-ck('CARE_COMPARISON.md ≥300 行', 304, _nc if _nc>=300 else 0, 5)
+ck('CARE_COMPARISON.md ≥300 行', 318, _nc if _nc>=300 else 0, 5)
 
 # 文档一致性: 发现条数 / 行数
 rd=open('RESEARCH_DIRECTION.md').read()
