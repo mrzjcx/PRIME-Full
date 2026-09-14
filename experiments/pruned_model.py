@@ -88,7 +88,11 @@ class PrunedRetrievalModel:
             for i, g in enumerate(ds.ext_gene_names):
                 if g in f:
                     X[i] = np.asarray(f[g][:], dtype=np.float32).reshape(-1)[:64]
+        # 无嵌入的基因在 z-score 前标记：全零行 z-score 后会变成 (0-mean)/std ≈ 1e-6
+        # 的非零向量，会绕过下方"无嵌入→全局平均"的兜底，改拿噪声向量做 kNN。
+        no_emb = np.linalg.norm(X, axis=1) < 1e-9
         Xs = (X - X.mean(0, keepdims=True)) / (X.std(0, keepdims=True) + 1e-6)
+        Xs[no_emb] = 0.0
         self.Xn = Xs / (np.linalg.norm(Xs, axis=1, keepdims=True) + 1e-9)
         print(f'  STRING 嵌入命中 {hit}/{self.N}; 响应库 {len(self.meas)} 基因')
         # ③ 检索 + 校准（sC/sE 变体: 原始 kNN，随后整体校准；

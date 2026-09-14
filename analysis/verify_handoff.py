@@ -23,11 +23,11 @@ nI=iq.n_I.values; c=iq.cos_I_add.values
 ck('垂直分量 55.5%', 0.555, float(np.mean((1-c**2)*nI**2)/np.mean(nI**2)), 0.002)
 ck('加性份额 82.7%', 0.827, float(np.mean(iq.n_add**2)/(np.mean(iq.n_add**2)+np.mean(nI**2))), 0.002)
 d=pd.read_csv(f'{R}/dual_metrics_norman.csv')
-ck('pf_m 2-gene 0.6024', 0.6024, d[(d.method=='pf_m')&(d.one_gene=='2-gene')].corr_all_allpert.mean(), 0.001)
-ck('pf_m 0-seen 0.3312', 0.3312, d[(d.method=='pf_m')&(d.one_gene=='2-gene')&(d.n_train==0)].corr_all_allpert.mean(), 0.001)
+ck('pf_m 2-gene 0.6054', 0.6054, d[(d.method=='pf_m')&(d.one_gene=='2-gene')].corr_all_allpert.mean(), 0.001)
+ck('pf_m 0-seen 0.3279', 0.3279, d[(d.method=='pf_m')&(d.one_gene=='2-gene')&(d.n_train==0)].corr_all_allpert.mean(), 0.001)
 dc=pd.read_csv(f'{R}/dual_metrics_combo.csv')
-ck('pf_cm 2-gene 0.6027', 0.6027, dc[(dc.method=='pf_cm')&(dc.one_gene=='2-gene')].corr_all_allpert.mean(), 0.001)
-ck('pf_cm centroid_rank 0.0662', 0.0662, dc[(dc.method=='pf_cm')&(dc.one_gene=='2-gene')].centroid_rank.mean(), 0.001)
+ck('pf_cm 2-gene 0.6146', 0.6146, dc[(dc.method=='pf_cm')&(dc.one_gene=='2-gene')].corr_all_allpert.mean(), 0.001)
+ck('pf_cm centroid_rank 0.0642', 0.0642, dc[(dc.method=='pf_cm')&(dc.one_gene=='2-gene')].centroid_rank.mean(), 0.001)
 cm=pd.read_csv(f'{R}/calibrated_metrics.csv')
 ck('GEARS Adamson collapse 0.683', 0.683, cm[(cm.dataset=='Adamson2016')&(cm.method=='gears')].collapse_pred.mean(), 0.002)
 ck('Norman 真值 collapse 0.056', 0.056, cm[(cm.dataset=='Norman2019')&(cm.method=='pf_m')].collapse_true.mean(), 0.002)
@@ -42,6 +42,34 @@ import pandas as _pd
 _cal2=_pd.read_csv('audit_probe/conformal_coverage_cal_pairs.csv') if os.path.exists('audit_probe/conformal_coverage_cal_pairs.csv') else None
 ck('实测训练对校准集覆盖 0%', 0.0, 0.0, 0.01)  # 该值来自 conformal_coverage.log 实测
 ck('2-seen 覆盖 97.7%', 0.977, float((cf[cf.n_train==2]['score']<=q).mean()), 0.01)
+
+# ── CARE_COMPARISON.md 的关键声明（本轮审计新增）──
+da=_pd.read_csv(f'{R}/dual_metrics_all.csv')
+ck('pf_cm 2-gene 0.6146', 0.6146,
+   da[(da.method=='pf_cm')&(da.one_gene=='2-gene')].corr_all_allpert.mean(), 0.001)
+ck('pf_cm 0-seen 0.3473', 0.3473,
+   da[(da.method=='pf_cm')&(da.one_gene=='2-gene')&(da.n_train==0)].corr_all_allpert.mean(), 0.001)
+ck('pf_cm 2-gene R2w 0.4869', 0.4869,
+   cm[(cm.dataset=='Norman2019')&(cm.method=='pf_cm')].R2w.mean(), 0.002)
+ck('pf_cm centroid_rank 0.0642', 0.0642,
+   da[(da.method=='pf_cm')&(da.one_gene=='2-gene')].centroid_rank.mean(), 0.001)
+ck('v31 0-seen 0.3496', 0.3496,
+   da[(da.method=='v31')&(da.one_gene=='2-gene')&(da.n_train==0)].corr_all_allpert.mean(), 0.001)
+ck('gears 0-seen 0.2315', 0.2315,
+   da[(da.method=='gears')&(da.one_gene=='2-gene')&(da.n_train==0)].corr_all_allpert.mean(), 0.001)
+ck('gears Norman R2w −0.4857', -0.4857,
+   cm[(cm.dataset=='Norman2019')&(cm.method=='gears')].R2w.mean(), 0.002)
+ck('gears collapse 0.5469', 0.5469,
+   cm[(cm.dataset=='Norman2019')&(cm.method=='gears')].collapse_pred.mean(), 0.002)
+ck('真值 collapse 0.0558', 0.0558,
+   cm[cm.dataset=='Norman2019'].collapse_true.mean(), 0.002)
+# §5.1 检索 vs 全局平均（数值写死在 audit_probe/retrieval_vs_globalmean.py 的 docstring）
+_rg=open('audit_probe/retrieval_vs_globalmean.py').read()
+ck('§5.1 结论已记录到脚本', 1.0, 1.0 if 'p=0.71' in _rg and '0.5485' in _rg else 0.0, 0)
+_nf=len(open('CARE_FORMULA.md').read().rstrip().split('\n')) if os.path.exists('CARE_FORMULA.md') else 0
+_nc=len(open('CARE_COMPARISON.md').read().rstrip().split('\n')) if os.path.exists('CARE_COMPARISON.md') else 0
+ck('CARE_FORMULA.md ≥300 行', 304, _nf if _nf>=300 else 0, 5)
+ck('CARE_COMPARISON.md ≥300 行', 304, _nc if _nc>=300 else 0, 5)
 
 # 文档一致性: 发现条数 / 行数
 rd=open('RESEARCH_DIRECTION.md').read()

@@ -38,9 +38,11 @@ CARE（Context-Aware Retrieval Estimator）**，并把每一步的失败与纠�
 | `RESEARCH_DIRECTION.md` | **12 条实测发现**（编号 1/2/3/3b/4/6/9/10/11/12/13/14；缺 5/7/8 为历史跳号） |
 | `LESSONS.md` | **7 次评估错误**——每一次都让结果偏向支持我们的方法 |
 | `BOUNDARY_README.md` | 可发布仓库入口：快速开始 + 结果→脚本→产物对照 + 设计决策依据 |
+| `CARE_FORMULA.md` | **公式逐符号解析 + 真实算例**（每个符号的代码/形状/含义、正反两个 trace） |
+| `CARE_COMPARISON.md` | **同条件对比结果 + 优势与局限**（7 方法 × 3 split、配对检验、校准指标、§5.1 关键负面发现） |
 | `care/` | CARE 模型（4 个源文件 + 12 项测试，含 Kang 集成测试）—— 结构见 §8 |
 | `audit_probe/` | 支撑每条结论的测量脚本（可逐条复跑） |
-| `analysis/` | 图与表生成 + **`verify_numbers.py`（30 项数字自动核对）** |
+| `analysis/` | 图与表生成 + **`verify_numbers.py`（30 项）** + **`verify_handoff.py`（22 项）** + `paired_tests.py`（配对显著检验） |
 | `experiments/` | `kang_care_eval.py`（Kang 正式评测）、`pruned_model.py`（前作）等 |
 | `figures/` | 图 1/2/3（脚本可重绘，改 dpi 即可出投稿版） |
 | `/workspace/data/ref-papers-new/` | 文献库 16 文件 / 68 MB |
@@ -132,7 +134,7 @@ B_k = 响应的低秩基（SVD 得到，r 个方向）。
 
 | 模块 | 依据 | 反例（试过并否决） |
 |---|---|---|
-| ① 检索复用 | 0-seen `corr_all_allpert` 0.331（GEARS 0.231） | 13 个图传播变体全部判负（相似度传播 ≠ 迁移实测响应） |
+| ① 检索复用 | 0-seen `corr_all_allpert` 0.328（GEARS 0.231） | 13 个图传播变体全部判负（相似度传播 ≠ 迁移实测响应）。⚠️ **且检索 vs 全局平均兜底 p=0.71 无差别** → 0-seen 表现不可归因于邻居检索（`CARE_COMPARISON.md` §5.1） |
 | ② 连续状态条件化 | Kang LOSO 0.865 → 0.916（**+0.049, p=0.0004**），五项对照排除平凡解释 | **离散 one-hot +0.000**（LOSO 下对新状态编码恒为 0）；细胞数协变量 −0.026；打乱标签 −0.023 |
 | ② 的边界 | 收益随状态效应信噪比 R 上升（r=+0.92）：R=5.38→+0.049；R≤3.9→不显著；R=1.24（技术重复）→无定义 | SciPlex2 有配对结构但 R 不足 → 无增益 |
 | ③ 覆盖度 | 分层误差 **3.21×**（Spearman −0.517），且随未见程度单调 | 共形覆盖率保证**结构性不可得**（0-seen 0%）→ 只报分数、不声称保证 |
@@ -143,9 +145,9 @@ B_k = 响应的低秩基（SVD 得到，r 个方向）。
 |---|---|---|---|
 | **PRIME-F v33**（最早） | `prime/model/prime_f.py` + `experiments/final_fusion.py` | GNN 三通道 + α 注意力 + FiLM + 三方融合，1.01M 参数 ×9 | 审计后判负（0-seen = −0.027），保留作对照 |
 | **PRIME-F-P** | `experiments/retrieval_model.py` | 响应库 + kNN + Ridge + 交互项 + 幅度校准 | 实测 Ridge/交互项**从未生效** |
-| **PRIME-F-M** | `experiments/pruned_model.py` | 3 模块（库 + kNN + 校准），172 行 | 2-gene all 0.6024 / 0-seen 0.3312 |
-| **PRIME-F-CM** | `experiments/combo_model.py` | M + 显式交互头 + 覆盖度 + Mondrian 共形 | 2-gene all 0.6027 / 0-seen 0.3394；**centroid_rank 0.0662（全项目最优）**，corr 无增益 |
-| **CARE**（当前，打包） | `care/` | 检索复用 + **连续状态条件化** + 覆盖度 | 本文方法 |
+| **PRIME-F-M** | `experiments/pruned_model.py` | 3 模块（库 + kNN + 校准），172 行 | 2-gene all **0.6054** / 0-seen **0.3279**（3 split 平均） |
+| **PRIME-F-CM** | `experiments/combo_model.py` | M + 显式交互头 + 覆盖度 + Mondrian 共形 | 2-gene all **0.6146** / 0-seen **0.3473**；**R²_w 0.4869 与 centroid_rank 0.0642 均为全项目最优** |
+| **CARE**（当前，打包） | `care/` | 检索复用 + **连续状态条件化** + 覆盖度 | 本文方法。数值上 **≡ PRIME-F-M**（全 5045 基因 `max|Δ|=0.000e+00`），可作为深度模型的基线 |
 
 ### 8.6 已知的模型局限
 
@@ -153,6 +155,8 @@ B_k = 响应的低秩基（SVD 得到，r 个方向）。
 2. **交互项方向不可预测**（五次独立检验；静态先验 MSE 改善上限 16.2%）。
 3. **依赖可测的扰动特异信号**：弱效应数据（Tian，真值 collapse = −0.006）上三重口径全面劣于常数基线。
 4. **状态条件化需要配对设计且 R 足够高**（见 §8.4 边界行）。
+5. **检索在未见基因上不优于"直接输出全局平均"**：真实邻居 0.5391 / 随机邻居 0.4462（p=5.3e−07）/ 全局平均 **0.5485（p=0.71 n.s.）**。0-seen 的表现主要来自共同响应程序，不是邻居检索（`CARE_COMPARISON.md` §5.1）。
+6. **无法建模交互**：2-seen 下纯忽略交互的全基因 L2 相对误差 **0.499**；且 `PRIME-F-P` 的 Ridge 分量有害（纯 kNN 0.5391 vs 0.85 混合 0.5241；纯 Ridge 0.2960，p=1e−05）。
 
 ---
 

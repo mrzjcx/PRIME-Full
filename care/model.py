@@ -23,12 +23,15 @@ from .coverage import CoverageEstimator
 
 class CARE:
     def __init__(self, k=15, power=3.0, n_state=5, context_rank=None,
-                 use_retrieval=True, use_context=False, use_coverage=True):
+                 use_retrieval=True, use_context=False, use_coverage=True,
+                 calib=False, ctrl=None, pert=None):
         self.use_retrieval, self.use_context, self.use_coverage = \
             use_retrieval, use_context, use_coverage
         self._ret = RetrievalReuse(k=k, power=power)
         self._ctx = StateConditioner(n_state=n_state, rank=context_rank)
         self._cov = CoverageEstimator()
+        self.calib, self._calib_s = calib, 1.0
+        self._ctrl, self._pert = ctrl, pert
         self.emb_ = None
         self.meas_idx_ = None
         self.bank_ = None
@@ -41,6 +44,18 @@ class CARE:
         self.emb_ = np.asarray(emb, np.float32)
         if self.use_retrieval:
             self._ret.fit(self.bank_, self.emb_, self.meas_idx_)
+        # ── 幅度校准（可选）─────────────────────────────────────────
+        # 检索得到的 Δ̂ 是已测响应的凸组合 → 幅度被平均化而偏小。
+        # 目标必须用 ‖O_pert − μ_ctrl‖（训练集"对照→扰动"整体位移），
+        # **不能**用库内单基因 Δ 的平均幅度（库大时会过度放大，实测 Replogle 上 1.98× 反而变差）。
+        if self.calib:
+            if self._ctrl is None or self._pert is None:
+                raise ValueError('calib=True 需要同时提供 ctrl 与 pert（训练集统计量）')
+            tgt = float(np.linalg.norm(np.asarray(self._pert) - np.asarray(self._ctrl)))
+            unseen = [g for g in range(len(self.emb_)) if g not in set(self.meas_idx_.tolist())]
+            d = np.stack([self._ret.predict([g])[0] for g in unseen])
+            cur = float(np.mean(np.linalg.norm(d, axis=1)))
+            self._calib_s = tgt / max(cur, 1e-12)
         return self
 
     def fit_context(self, ctrl_states, responses):
@@ -54,7 +69,7 @@ class CARE:
         """idx: 基因索引列表 → 加性 Δ̂（1 或 2 个基因之和）"""
         idx = list(np.atleast_1d(np.asarray(idx)))
         if self.use_retrieval:
-            return self._ret.predict(idx).sum(0)
+            return self._ret.predict(idx).sum(0) * self._calib_s
         meas_pos = {int(g): r for r, g in enumerate(self.meas_idx_)}
         return np.sum([self.bank_[meas_pos[g]] if g in meas_pos else np.zeros_like(self.bank_[0])
                        for g in idx], 0)
