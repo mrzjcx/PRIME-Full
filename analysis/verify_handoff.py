@@ -74,6 +74,13 @@ ck('置换: shuffle_bank 崩到 0 附近', 1.0,
    1.0 if _perm['shuffle_bank']<0.05 else 0.0, 0)
 _cc=open('CARE_COMPARISON.md').read()
 ck('§5.1 已写入置换检验表', 1.0, 1.0 if 'shuffle_graph' in _cc and '0.2408' in _cc else 0.0, 0)
+_no=len(open('OPERATION_SUMMARY.md').read().rstrip().split('\n')) if os.path.exists('OPERATION_SUMMARY.md') else 0
+ck('OPERATION_SUMMARY.md ≥200 行', 227, _no if _no>=200 else 0, 10)
+# 报告中须含执行地址锚点（防止路径被改错）
+_op=open('OPERATION_SUMMARY.md').read() if os.path.exists('OPERATION_SUMMARY.md') else ''
+for _k,_v in [('仓库根','/workspace/code-dsh/PRIME-full'),('数据根','/workspace/systema/data'),
+              ('先验根','/workspace/data/prior_knowledge'),('远程','git@github.com:mrzjcx/PRIME-Full.git')]:
+    ck(f'操作报告含{_k}地址', 1.0, 1.0 if _v in _op else 0.0, 0)
 _nf=len(open('CARE_FORMULA.md').read().rstrip().split('\n')) if os.path.exists('CARE_FORMULA.md') else 0
 _nc=len(open('CARE_COMPARISON.md').read().rstrip().split('\n')) if os.path.exists('CARE_COMPARISON.md') else 0
 ck('CARE_FORMULA.md ≥300 行', 304, _nf if _nf>=300 else 0, 5)
