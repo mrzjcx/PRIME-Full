@@ -1,6 +1,6 @@
 # HANDOFF — PRIME-F 边界研究（CARE）交接说明
 
-> 状态: Round 11 ｜ 分支 `prune/retrieval-audit`（已推送；`main` 未动，仍在 `6264dc5`）
+> 状态: Round 12（收官）｜ 分支 `prune/retrieval-audit`（已推送；`main` 未动，仍在 `6264dc5`）
 > 最后提交: 见 `git log --oneline | head`
 > 本文件是**单一入口**：新会话读完本文件即可接手，无需重读全部历史。
 
@@ -31,14 +31,14 @@ CARE（Context-Aware Retrieval Estimator）**，并把每一步的失败与纠�
 
 | 路径 | 内容 |
 |---|---|
-| `PAPER_DRAFT.md` | 英文初稿（290 行，22 节，含 20 条参考文献；**19 DOI 全部 Crossref 验证**） |
+| `PAPER_DRAFT.md` | 英文初稿（**325 行**，22 节，含 20 条参考文献；**19 DOI 全部 Crossref 验证**） |
 | `PAPER_PLAN.md` | 论文方案（定位、差异化表、9 章大纲、审稿反驳应对） |
 | `FIGURE_LEGENDS.md` | 3 张图的完整图注 + 补充材料 S1–S6 索引 |
 | `SUBMISSION_CHECKLIST.md` | 投稿前 10 项已完成 / 8 项待办 / 3 件必须在投稿信说明的事 |
-| `RESEARCH_DIRECTION.md` | **14 条实测发现**（本文档的科学主体） |
+| `RESEARCH_DIRECTION.md` | **13 条实测发现**（1/2/3/3b/4/6/9/10/11/12/13/14，编号因历史原因不连号） |
 | `LESSONS.md` | **7 次评估错误**——每一次都让结果偏向支持我们的方法 |
 | `BOUNDARY_README.md` | 可发布仓库入口：快速开始 + 结果→脚本→产物对照 + 设计决策依据 |
-| `care/` | CARE 模型（5 模块 + 12 项测试，含 Kang 集成测试） |
+| `care/` | CARE 模型（4 个源文件 + 12 项测试，含 Kang 集成测试）—— 结构见 §8 |
 | `audit_probe/` | 支撑每条结论的测量脚本（可逐条复跑） |
 | `analysis/` | 图与表生成 + **`verify_numbers.py`（30 项数字自动核对）** |
 | `experiments/` | `kang_care_eval.py`（Kang 正式评测）、`pruned_model.py`（前作）等 |
@@ -94,3 +94,99 @@ python3 analysis/verify_numbers.py             # 30 项数字核对（每次改�
    论文里"3-seed"必须表述为"3 种 split 划分"。
 3. **不要用"在全部细胞上聚类"得到的簇当细胞状态** —— SciPlex2 里 6/10 个簇由单一药物
    主导 >80%，这是"用结果定义输入"的循环。
+
+---
+
+## 8. 当前模型结构（CARE）
+
+### 8.1 一句话
+
+**无神经网络、无梯度训练**。三个模块全部是「查表 / 闭式最小二乘 / 加权平均」，
+参数总量远小于前作的 1,010,501×9（v33：30 epoch、约 9 GPU·小时）。
+
+### 8.2 公式
+
+```
+Δ̂(P, c) = Σ_{g∈P} Σ_j ω_j Δ_j / Σ_j ω_j        ← ① 检索式响应复用（无训练）
+           +  Σ_k a_k(z_c) · B_k                ← ② 连续状态条件化（闭式 Ridge）
+           (+ 尺度校准，见 experiments/pruned_model.py 的 --calib)
+
+cov(g) = ½ [ max_j cos(z_g, z_j) + min(#邻居(cos>0.3)/10, 1) ]   ← ③ 覆盖度可信度
+```
+
+其中 z = 固定的外部 STRING node2vec 嵌入；z_c = 控制态表达的前若干个主成分；
+B_k = 响应的低秩基（SVD 得到，r 个方向）。
+
+### 8.3 代码结构（`care/`，实际文件与行数）
+
+| 文件 | 类 | 公开方法 | 有效代码行 | 参数量 |
+|---|---|---|---|---|
+| `retrieval.py` | `RetrievalReuse` | `fit(bank, emb, meas_idx)` / `predict(idx)` | ~37 | **0** |
+| `context.py` | `StateConditioner` | `fit(ctrl_states, responses)` / `transform_state(ctrl_vec)` / `predict(ctrl_vec, base=None)` | ~41 | 闭式（PCA 5 主方向 + Ridge 5×r + 低秩基 r×5045） |
+| `coverage.py` | `CoverageEstimator` | `score(idx, emb, bank_idx)` / `score_gene_pair(i, j, emb, bank_idx)` | ~32 | **0** |
+| `model.py` | `CARE` | `fit(...)` / `fit_context(...)` / `predict_delta(idx)` / `predict_delta_in_state(idx, ctrl_vec)` / `coverage(idx)` | ~53 | 组合上述三者 |
+
+`CARE.__init__` 提供开关 `use_retrieval / use_context / use_coverage`，便于消融。
+
+### 8.4 三个模块各自的实测依据（这是设计的全部理由）
+
+| 模块 | 依据 | 反例（试过并否决） |
+|---|---|---|
+| ① 检索复用 | 0-seen `corr_all_allpert` 0.331（GEARS 0.231） | 13 个图传播变体全部判负（相似度传播 ≠ 迁移实测响应） |
+| ② 连续状态条件化 | Kang LOSO 0.865 → 0.916（**+0.049, p=0.0004**），五项对照排除平凡解释 | **离散 one-hot +0.000**（LOSO 下对新状态编码恒为 0）；细胞数协变量 −0.026；打乱标签 −0.023 |
+| ② 的边界 | 收益随状态效应信噪比 R 上升（r=+0.92）：R=5.38→+0.049；R≤3.9→不显著；R=1.24（技术重复）→无定义 | SciPlex2 有配对结构但 R 不足 → 无增益 |
+| ③ 覆盖度 | 分层误差 **3.21×**（Spearman −0.517），且随未见程度单调 | 共形覆盖率保证**结构性不可得**（0-seen 0%）→ 只报分数、不声称保证 |
+
+### 8.5 与三个前作的关系（都在本仓库，作为对照保留）
+
+| 模型 | 文件 | 结构 | 状态 |
+|---|---|---|---|
+| **PRIME-F v33**（最早） | `prime/model/prime_f.py` + `experiments/final_fusion.py` | GNN 三通道 + α 注意力 + FiLM + 三方融合，1.01M 参数 ×9 | 审计后判负（0-seen = −0.027），保留作对照 |
+| **PRIME-F-P** | `experiments/retrieval_model.py` | 响应库 + kNN + Ridge + 交互项 + 幅度校准 | 实测 Ridge/交互项**从未生效** |
+| **PRIME-F-M** | `experiments/pruned_model.py` | 3 模块（库 + kNN + 校准），172 行 | 2-gene all 0.6024 / 0-seen 0.3312 |
+| **PRIME-F-CM** | `experiments/combo_model.py` | M + 显式交互头 + 覆盖度 + Mondrian 共形 | 2-gene all 0.6027 / 0-seen 0.3394；**centroid_rank 0.0662（全项目最优）**，corr 无增益 |
+| **CARE**（当前，打包） | `care/` | 检索复用 + **连续状态条件化** + 覆盖度 | 本文方法 |
+
+### 8.6 已知的模型局限
+
+1. **不声称任何覆盖率保证**（共形在组合 shift 下失效，根因是校准集与测试集覆盖度分布不重叠）。
+2. **交互项方向不可预测**（五次独立检验；静态先验 MSE 改善上限 16.2%）。
+3. **依赖可测的扰动特异信号**：弱效应数据（Tian，真值 collapse = −0.006）上三重口径全面劣于常数基线。
+4. **状态条件化需要配对设计且 R 足够高**（见 §8.4 边界行）。
+
+---
+
+## 9. 历次建议汇总（含本次会话中提出但未执行的）
+
+### 9.1 已完成（在仓库中可查）
+
+| 建议 | 落地位置 |
+|---|---|
+| 用统一协议 + 三指标族评估 | `analysis/`、`DUAL_METRICS_SUMMARY.md` |
+| 消除融合权重的测试集选择瑕疵 | 已用贡献 0/0b 的边界框架替代"调权重取胜"叙事 |
+| 加性/零知识基线进主表 | `calibrated_metrics.csv` 含 additive/zerolnowledge |
+| 用校准后指标（WMSE / R²_w） | `audit_probe/calibrated_metrics.py`（6 数据集） |
+| 补第二个/第三个配对设计验证 | `sciplex2_context.py`、`sciplex3_boundary.py` |
+| 建数字自动核对防线 | `analysis/verify_numbers.py`（30 项） |
+| 写交接文档 | 本文件 + `BOUNDARY_README.md` |
+
+### 9.2 建议但**未执行**（需要你或后续会话）
+
+| # | 建议 | 为什么没做 |
+|---|---|---|
+| 1 | **指定期刊 → LaTeX 转换 + 图 300 dpi + 字数核对** | 模板/字数/图规格因刊而异，需你给定目标期刊 |
+| 2 | **文献库补 3 篇关键论文** | bioRxiv 硬拦截，本环境实测无解（需你提供网络路径或手动放入） |
+| 3 | **找 R∈(3,5) 的第三个生物学状态配对设计** | 本地数据已排查（SciPlex2/3、Papalexi、GSM_new、GSE264667），无合适者；需下载新数据 |
+| 4 | **用机制先验突破交互项的 16.2% 上限** | 需 DoRothEA regulon / 复合物成员等新数据源；当前 55.5% 垂直分量无任何已测先验可触及 |
+| 5 | **把覆盖度分数做成主动学习工具**（选"该补测哪些基因"） | 属应用层扩展，未在本轮目标内 |
+| 6 | **给 `care/` 加打包元数据**（`pyproject.toml`、版本号） | 若要对外发布为 pip 包 |
+| 7 | **`results/*.csv` 受 .gitignore 限制** | 大产物未入库；汇总已以 `.md` 形式提交，如需原始 CSV 请从本地或 202 备份取 |
+
+### 9.3 三条不要做的事（本项目已证否）
+
+1. **不要再堆更大的 GNN/Transformer**：0-seen 上学习式通路是负贡献（−0.027），
+   13 个图传播变体全部判负。
+2. **不要用 PPI/GO/共表达先验去预测交互项方向**：五次独立检验，AUC 0.553 ≈ 随机，
+   加共表达反而更差。
+3. **不要用"在全部细胞上聚类"的簇当细胞状态**：SciPlex2 中 6/10 簇由单一药物主导 >80%，
+   属"用结果定义输入"的循环。
