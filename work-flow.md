@@ -686,3 +686,217 @@ python3 /workspace/systema/src/run_systema_eval.py --results_dir results \
   --methods v33 v31 additive gears --seeds 0 1 2 --outfile results/systema_eval_final.csv
 python3 analysis/summarize_results.py               # 表格汇总
 ```
+
+---
+
+## 16. 交接（2026-09-14，CARE 公式解析 / 同条件对比 / 口径修正）
+
+> 本节是 §15 之后的最新交接入口。若只读一节，读本节。
+> 详细版见 `OPERATION_SUMMARY.md`，公式见 `CARE_FORMULA.md`，对比见 `CARE_COMPARISON.md`。
+
+### 16.1 本节对应的任务需求
+
+| # | 需求 | 落地 |
+|---|---|---|
+| 1 | 解析 CARE 公式，说明每个字母含义，并举例 | `CARE_FORMULA.md`（逐符号表 + 正反两个真实 trace） |
+| 2 | 给出具体对比结果，确认是否同一条件，含传统指标与更艰难的指标 | `CARE_COMPARISON.md` §1–§3 |
+| 3 | 对比结果写入文档 | 同上 |
+| 4 | 明确 CARE 的局限与优势，定位为"比简单基线更好的、用于比较深度模型的基线" | `CARE_COMPARISON.md` §4–§6 |
+| 5 | 列出方法文件与评估文件 | 见 §16.3、§16.4 |
+| 6 | 操作总结写入交接文档 | 本节 + `OPERATION_SUMMARY.md` |
+
+### 16.2 状态与版本
+
+| 项 | 值 |
+|---|---|
+| 仓库根 | `/workspace/code-dsh/PRIME-full` |
+| 远程 | `git@github.com:mrzjcx/PRIME-Full.git` |
+| 当前分支 | `prune/retrieval-audit`（已推送） |
+| 本轮提交 | `c185932`（口径修正 + 两份文档）、`bd44d8d`（置换检验确认）、`7d3618f`（操作总结） |
+| 主干 `main` | `6264dc5` —— 本轮未改动，未合并任何分支 |
+| 校验 | `verify_numbers.py` 30/30；`verify_handoff.py` 42/42；`care/test_care.py` 12/12 |
+
+### 16.3 方法文件（8 个）
+
+| 文件 | 作用 |
+|---|---|
+| `care/model.py` | CARE 主入口（`CARE` 类，组合三模块，含可选幅度校准） |
+| `care/retrieval.py` | 模块① 检索式响应复用（`RetrievalReuse`） |
+| `care/context.py` | 模块② 连续状态条件化（`StateConditioner`） |
+| `care/coverage.py` | 模块③ 覆盖度可信度（`CoverageEstimator`） |
+| `experiments/pruned_model.py` | PRIME-F-M（CARE 的脚本版，产出预测 CSV） |
+| `experiments/combo_model.py` | PRIME-F-CM（M + 交互头 + 共形） |
+| `experiments/retrieval_model.py` | PRIME-F-P（kNN + Ridge + 交互 + 校准） |
+| `experiments/response_transfer.py` | PRIME-F v31（检索通路） |
+
+深度对照：`prime/model/prime_f.py` + `experiments/final_fusion.py`（v33）；
+指标定义：`prime/train.py:81 evaluate_conditions()`。
+
+### 16.4 评估文件（11 个）
+
+| 文件 | 作用 |
+|---|---|
+| `audit_probe/dual_metrics.py` | 主对比：Systema + 传统 + 判别性指标 → `results/dual_metrics_all.csv` |
+| `audit_probe/calibrated_metrics.py` | 校准指标：WMSE / R²_w / mode collapse（Mejia 2025），无 `--help`，直接执行 |
+| `analysis/paired_tests.py` | Wilcoxon 配对检验（按 `(seed, condition)` 对齐） |
+| `audit_probe/retrieval_vs_globalmean.py` | 检索 vs 全局平均 vs 随机邻居（§16.6 关键实验） |
+| `audit_probe/perm_retrieval.py` | 置换检验（real / shuffle_bank / shuffle_graph / global_mean） |
+| `audit_probe/worked_example.py` | 单条件端到端 trace（公式算例） |
+| `experiments/kang_care_eval.py` | Kang 配对设计 LOSO 正式评测 |
+| `analysis/coverage_figure.py` | 覆盖度分层与共形覆盖率图 |
+| `analysis/verify_numbers.py` | 30 项数字自动核对 |
+| `analysis/verify_handoff.py` | 42 项文档-结果一致性核对 |
+| `care/test_care.py` | CARE 单元/集成测试（12 项） |
+
+### 16.5 本轮操作内容
+
+**(a) 修正两处"静默退化"的口径问题**（不报错、结果表面正常，逐基因对拍才暴露）
+
+- `experiments/pruned_model.py:91-97`：无嵌入基因在 z-score **之后**才判零。
+  全零行经 z-score 后成为 `(0-mean)/std`，本数据上范数约 2.150 的非零向量，
+  且 2703 个无嵌入基因同向 → 未进入"无嵌入 → 全局平均 Δ̄"兜底分支，
+  而是作为同向"伪基因"参与 kNN；同时使校准系数由约 ×1.085 变为约 ×0.718。
+- `care/retrieval.py:34-42`：`RetrievalReuse` 此前直接对原始嵌入归一化，
+  而 `pruned_model` 是先按维 z-score 再归一化，两者余弦邻域不同。
+  已补 `zscore` 开关（默认 `True`）与 `no_emb_` 掩码。
+- 附带：`care/model.py` 为 `CARE` 补可选幅度校准（`calib`，默认关）；
+  全尺寸 bank 自动识别条件由 `a == b and a != c` 收紧为 `a == b != c`。
+
+**(b) 一致性核对**：float32 精度下 `CARE(use_context=False)` 与 `PRIME-F-M` 逐基因对拍，
+全 5045 个基因 `max|Δ| = 0.000e+00`（calib 开/关均测），117 个测试条件约 2.4e-07（浮点量级）。
+
+**(c) 修复对指标的影响（3 split 平均）**
+
+| 场景 | 指标 | 修复前 | 修复后 | Δ |
+|---|---|---|---|---|
+| 2-gene all | corr_all_allpert | 0.6024 | 0.6054 | +0.0030 |
+| 2-gene all | corr_20de_allpert | 0.6942 | 0.7279 | +0.0337 |
+| 2-gene all | mse_20de | 0.2675 | 0.2413 | −0.0262 |
+| 0-seen | corr_all_allpert | 0.3312 | 0.3279 | −0.0033 |
+| 0-seen | corr_20de_allpert | 0.4725 | 0.5367 | +0.0642 |
+| 0-seen | mse_20de | 0.4257 | 0.3773 | −0.0484 |
+| 2-gene all（pf_cm） | corr_all_allpert | 0.6027 | 0.6146 | +0.0119 |
+| 0-seen（pf_cm） | corr_20de_allpert | 0.4803 | 0.5534 | +0.0730 |
+
+多数指标改善；0-seen 的 `corr_all_allpert` 略有下降（−0.0033），另两个指标族改善。
+旧数字与旧预测文件归档于 `results/_legacy_prefix_fallback/`。
+
+**(d) 对 §15.3 第 2 条结论的限定（重要，请以本节的表述为准）**
+
+§15.3 第 2 条写"检索通路的净增益集中在 0-seen：+0.115，机制 = 把已测响应 Δ 从功能近邻迁移给未测基因"。
+前半句（相对加性基线的增益）在本次测量中仍然成立，但**后半句的机制归因需要限定**。
+在 41 个未见单基因测试条件上：
+
+| 策略 | corr | L2 误差 |
+|---|---|---|
+| 真实邻居检索（kNN + cos³） | 0.5391 | 3.3289 |
+| 随机邻居检索（20 次平均） | 0.4462 | 3.9210 |
+| 全局平均兜底 Δ̄ | 0.5485 | 3.3458 |
+
+检索相对随机邻居 +0.0929（Wilcoxon p≈5.3e−07），提示嵌入邻居带有信息；
+检索相对全局平均兜底 −0.0094（p≈0.71），在本次测量中未见显著差别。
+`audit_probe/perm_retrieval.py` 给出方向一致的独立观察（2-gene 的 0-seen 条件集：
+real 0.2408 / shuffle_bank −0.0249 / shuffle_graph 0.2566 / global_mean 0.2384）。
+
+→ **在本次测试范围内，不宜把 0-seen 的表现主要归因于"检索找到了合适的生物学邻居"**，
+其中有相当部分可由"扰动共享的共同响应程序"解释。该限定已同步写入 `care/retrieval.py` docstring。
+
+**(e) 附带观察**：`PRIME-F-P` 的 Ridge 分量。同一批未见单基因条件上，
+纯 kNN 0.5391 / 纯 Ridge 0.2960 / 0.85·kNN+0.15·Ridge 0.5241。
+即在本次测量中 Ridge 分量与混合权重都使结果变差（纯 Ridge 相对全局平均兜底 p≈1e−05），
+与 `retrieval_model.py` 中"描述符 Ridge 回退：有效"的旧备注方向不一致，列为待复核项。
+
+### 16.6 同条件对比结果（7 方法 × 3 split，共享同一份结果文件）
+
+配对检验按 `(seed, condition)` 取交集对齐，样本数一致。完整表见 `CARE_COMPARISON.md`。
+
+**双基因全部（n=227）**
+
+| 方法 | corr_all_allpert | corr_20de_allpert | mse_20de | R²_w ↑ | collapse ↓ |
+|---|---|---|---|---|---|
+| pf_cm（CARE+） | **0.6146** | **0.7320** | **0.2304** | **0.4869** | 0.1509 |
+| v33（深度） | 0.6093 | 0.7166 | 0.2510 | 0.4767 | 0.1315 |
+| pf_m（CARE） | 0.6054 | 0.7279 | 0.2413 | 0.4645 | 0.1933 |
+| v31（深度） | 0.5987 | 0.7149 | 0.2502 | 0.4544 | 0.1214 |
+| pf_p | 0.5983 | 0.7026 | 0.2660 | 0.4716 | 0.0866 |
+| additive | 0.5703 | 0.6758 | 0.2715 | 0.4204 | 0.2289 |
+| gears | 0.3764 | 0.6366 | 0.2824 | −0.4857 | 0.5469 |
+
+**最难的 0-seen（n=42）**——逐指标看，不宜笼统说"最好"：
+
+| 指标 | pf_cm | v31 | v33 | 说明 |
+|---|---|---|---|---|
+| corr_all_allpert | 0.3473 | 0.3496 | 0.3484 | 三者差约 0.002，配对 p≈0.89，未见显著差别；pf_cm 位于 7 方法中上（第 3） |
+| corr_20de_allpert | **0.5534** | 0.5378 | 0.5510 | pf_cm 相对靠前 |
+| mse_20de | **0.3709** | 0.3928 | 0.4144 | pf_cm 在 7 方法中最低 |
+
+**配对显著性（节选）**：pf_cm−gears 在双基因整体上 +0.2382（p≈9.5e−29）；
+pf_cm−additive +0.0444（p≈3.2e−05）；pf_cm−v33 +0.0053（p≈0.51，未见显著差别）。
+
+**校准指标值得单独注意**：GEARS 的 R²_w 为 −0.4857，mode collapse 0.5469（真值 0.0558）。
+即同一批预测在传统 corr 下看似可用，在加权 R² 与坍缩诊断下表现明显不同 —— 这说明指标选择会显著影响结论。
+
+### 16.7 CARE 的优势与局限（摘要）
+
+**优势**：零参数、无梯度训练、完全确定；自带覆盖度可信度（分层误差约 3.21×，Spearman ≈ −0.517）
+与失效边界 R（4 个配对数据集上 Pearson(R, gain) ≈ +0.92）；是当前唯一带状态条件化输入的基线
+（Kang LOSO 0.8647 → 0.9140，+0.0493，p≈0.0004；离散 one-hot 约 +0.0000）；跨数据集零重训；
+在本次校准指标对比中 R²_w 最高。
+
+**局限**：
+1. 检索在未见基因上相对"直接输出全局平均"未见显著优势（§16.5d）；
+2. 不建模交互 —— 2-seen 下纯忽略交互的全基因 L2 相对误差约 0.499；
+3. 依赖两个外部先验且覆盖率有限（嵌入 2583/5045 ≈ 51%，响应库 68/5045 ≈ 1.3%）；
+4. 幅度校准只是一个全局标量，系数在不同数据集上从约 0.70 到 1.11 变化；
+5. 共形覆盖率保证在组合 shift 下未观察到成立（0-seen 名义 90%，实测约 14.3% / 0%），
+   故只输出可信度分数，不声称覆盖率；
+6. 单基因场景 `corr_all_allpert` 位置偏后（第 6），但 `corr_20de_allpert` 相对靠前。
+
+**建议的用法**：作为"非深度方法的上界参照"与"共同响应程序混杂因素的显式对照"。
+深度模型相对 CARE 的增益，可作为"是否学到扰动特异信息"的一个较保守的下界估计。
+不宜宣称其在 0-seen 上最好、不宜把其表现归因于邻居检索的生物学合理性、不宜宣称覆盖率保证。
+
+### 16.8 复现入口（本节相关，均为实测可运行）
+
+```bash
+cd /workspace/code-dsh/PRIME-full
+
+# 单元/集成测试（12 项）
+python3 care/test_care.py
+
+# 同条件主对比（7 方法 × 3 split）
+python3 audit_probe/dual_metrics.py --dataset norman2019 --display Norman2019 \
+  --data '/workspace/systema/data/norman2019/norman2019_{seed}.h5ad' \
+  --methods pf_m pf_cm pf_p v33 v31 gears additive --seeds 0 1 2 \
+  --out results/dual_metrics_all.csv
+
+# 校准指标（无 --help，直接执行，约 2–4 分钟）
+python3 audit_probe/calibrated_metrics.py
+
+# 配对显著性检验
+python3 analysis/paired_tests.py
+
+# 检索 vs 全局平均（§16.5d 的关键实验）
+python3 audit_probe/retrieval_vs_globalmean.py
+# 置换检验（耗时较长，建议后台运行）
+python3 audit_probe/perm_retrieval.py
+
+# 公式算例（正例 / 反例）
+python3 audit_probe/worked_example.py FOXF1+HOXB9
+python3 audit_probe/worked_example.py MAP2K3+MAP2K6
+
+# 两套数字核对
+python3 analysis/verify_numbers.py     # 30 项
+python3 analysis/verify_handoff.py     # 42 项
+```
+
+### 16.9 遗留事项
+
+| # | 事项 | 说明 |
+|---|---|---|
+| 1 | `retrieval_model.py` 的 Ridge 分量复核 | §16.5e 的观察与代码注释方向不一致 |
+| 2 | 检索库/嵌入的替代方案 | 当前嵌入覆盖约 51%、响应库约 1.3%；换先验是否改变 §16.5d 结论尚未验证 |
+| 3 | 交互项建模 | 目前为加性假设；静态先验方向的多种尝试未获正收益 |
+| 4 | 投稿格式 | LaTeX 转换与 300 dpi 出图取决于目标期刊，尚未确定 |
+| 5 | 3 篇文献未获取 | bioRxiv 对脚本访问返回空正文，Europe PMC 报告 OA=N；已有早期版本可参考 |
+| 6 | `calibrated_metrics.py` 参数化 | 目前无命令行参数、直接全量执行，若需子集评测需改造 |

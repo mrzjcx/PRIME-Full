@@ -74,6 +74,15 @@ ck('置换: shuffle_bank 崩到 0 附近', 1.0,
    1.0 if _perm['shuffle_bank']<0.05 else 0.0, 0)
 _cc=open('CARE_COMPARISON.md').read()
 ck('§5.1 已写入置换检验表', 1.0, 1.0 if 'shuffle_graph' in _cc and '0.2408' in _cc else 0.0, 0)
+_wf=open('work-flow.md').read() if os.path.exists('work-flow.md') else ''
+_wfn=len(_wf.rstrip().split('\n')) if _wf else 0
+ck('work-flow.md ≥890 行', 902, _wfn if _wfn>=890 else 0, 15)
+ck('work-flow.md 含 §16', 1.0, 1.0 if '## 16. ' in _wf else 0.0, 0)
+# §16 须包含方法/评估文件清单与关键限定（防止接续时被删改）
+for _k,_v in [('方法文件清单','care/model.py'),('评估文件清单','audit_probe/dual_metrics.py'),
+              ('§16.5d 限定','不宜把 0-seen 的表现主要归因'),
+              ('同条件对比表','0.6146'),('执行地址','/workspace/systema/data')]:
+    ck(f'work-flow §16 含{_k}', 1.0, 1.0 if _v in _wf else 0.0, 0)
 _no=len(open('OPERATION_SUMMARY.md').read().rstrip().split('\n')) if os.path.exists('OPERATION_SUMMARY.md') else 0
 ck('OPERATION_SUMMARY.md ≥200 行', 227, _no if _no>=200 else 0, 10)
 # 报告中须含执行地址锚点（防止路径被改错）
