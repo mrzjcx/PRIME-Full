@@ -1,0 +1,75 @@
+{
+  "args": {
+    "dataset": "norman2019",
+    "seed": 0,
+    "method": "pf1v0",
+    "device": "cuda:1",
+    "epochs": 150,
+    "epochs_int": 400,
+    "lr": 0.001,
+    "wd": 0.0001,
+    "hidden": 64,
+    "rank": 16,
+    "dropout": 0.1,
+    "mask_k": 500,
+    "mask_source": "corr",
+    "folds": 3,
+    "n_ens": 5,
+    "no_mask": true,
+    "calib": 1,
+    "blend_w": 0.4,
+    "no_alpha": false,
+    "no_inter": false,
+    "no_graph": false,
+    "linear_enc": false,
+    "alpha_mode": "exp_mask",
+    "coef_src": "both",
+    "split_json": "prime/data/splits/norman2019_seed0_v2.json",
+    "out_tag": "p2_s0"
+  },
+  "n_param": 58422,
+  "rank": 16,
+  "n_meas": 76,
+  "n_train_combo": 24,
+  "mask_cov20": 0.3552631578947369,
+  "cv_gene": {
+    "primef1": 0.47152769127799693,
+    "cos3": 0.45825967330510986,
+    "global_mean": 0.47868149308962715,
+    "ridge": 0.48848396285763585
+  },
+  "cv_inter": 0.3975760381273375,
+  "strata": {
+    "2-gene all": {
+      "n": 101,
+      "corr_all_allpert": 0.3545490669893447,
+      "corr_all": 0.609957565512228,
+      "mse_20de": 0.4102508233760779
+    },
+    "0-seen": {
+      "n": 69,
+      "corr_all_allpert": 0.24084350034932414,
+      "corr_all": 0.5628863990053811,
+      "mse_20de": 0.4967489795951087
+    },
+    "1-seen": {
+      "n": 23,
+      "corr_all_allpert": 0.4977665738183332,
+      "corr_all": 0.6371420774670841,
+      "mse_20de": 0.2914817695412835
+    },
+    "2-seen": {
+      "n": 9,
+      "corr_all_allpert": 0.8602914493331983,
+      "corr_all": 0.9013649781800898,
+      "mse_20de": 0.05061920771909244
+    },
+    "1-gene": {
+      "n": 46,
+      "corr_all_allpert": 0.22460119884324964,
+      "corr_all": 0.41849958735867493,
+      "mse_20de": 0.4081447656886396
+    }
+  },
+  "secs": 27.3
+}

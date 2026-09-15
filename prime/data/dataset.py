@@ -20,7 +20,7 @@ def densify(X):
 class PertDataset:
     """一个 seed 的数据集容器: 张量化 + α 所需 top-K 响应基因 + 参考中心。"""
 
-    def __init__(self, h5ad_path, seed=None, device='cuda:0'):
+    def __init__(self, h5ad_path, seed=None, device='cuda:0', split_json=None):
         import anndata
         self.adata = anndata.read_h5ad(h5ad_path)
         self.adata.X = densify(self.adata.X)
@@ -43,6 +43,10 @@ class PertDataset:
         self.control = np.asarray((self.adata.obs['control'] == 1).values)
         self.split = np.asarray(self.adata.obs['split'].values) \
             if 'split' in self.adata.obs.columns else None
+        # 可选：用外部切分 JSON 覆盖（analysis/make_split_v2.py 生成；不修改原 h5ad）
+        self.split_json = split_json
+        if split_json is not None:
+            self.split = self._apply_split_json(split_json)
         # 每个扰动基因的基因索引（扩展空间）
         self.cond_genes = [self._parse(c) for c in self.conditions]
         if extra:
@@ -52,6 +56,31 @@ class PertDataset:
         if cond == 'ctrl':
             return []
         return [self.gene2idx[g] for g in cond.split('+') if g != 'ctrl']
+
+    def _apply_split_json(self, split_json):
+        """用外部切分 JSON 覆盖 split 列（不写回 h5ad）。带完整性断言。"""
+        import json as _json
+        with open(split_json) as f:
+            rec = _json.load(f)
+        m = {}
+        for name in ('train', 'val', 'test'):
+            for c in rec[name]:
+                assert c not in m or m[c] == name, f'条件 {c} 同时出现在 {m[c]} 与 {name}'
+                m[c] = name
+        out = np.empty(len(self.conditions), dtype=object)
+        missing = set()
+        for i, c in enumerate(self.conditions):
+            if c in m:
+                out[i] = m[c]
+            else:
+                missing.add(c)
+                out[i] = 'train'
+        assert not missing, f'切分 JSON 未覆盖条件: {sorted(missing)[:5]}'
+        out = out.astype(str)
+        print(f'  [切分覆盖] {split_json.split("/")[-1]}: '
+              f'train={int((out == "train").sum())} val={int((out == "val").sum())} '
+              f'test={int((out == "test").sum())}')
+        return out
 
     # ── 参考中心 ────────────────────────────────────────────────────
     def split_mask(self, name):
