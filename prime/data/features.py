@@ -32,10 +32,28 @@ def _zscore_norm(X, zero_rows):
     return Xs / (np.linalg.norm(Xs, axis=1, keepdims=True) + 1e-9)
 
 
-def build_features(ds, cache_dir=None, n_ctrl_cells=4000, use_cache=True):
+def _graph_smooth(F, graphs, n_genes):
+    """一阶图平滑特征：A_ppi·F 与 A_go·F（按边权归一），外加两图度数。
+    给线性头直接访问邻居信息（原先只有隐式的非线性传播路径）。"""
+    import torch
+    outs, degs = [], []
+    Fg = torch.as_tensor(F, dtype=torch.float32)
+    for rel in ('ppi', 'go_similar'):
+        ei, ew = graphs[rel]
+        msg = Fg[ei[0]] * ew[:, None]
+        agg = torch.zeros_like(Fg).index_add_(0, ei[1], msg)
+        deg = torch.zeros(n_genes).index_add_(0, ei[1], ew)
+        outs.append((agg / deg.clamp(min=1e-6)[:, None]).numpy())
+        degs.append(np.log1p(deg.numpy())[:, None])
+    return np.hstack(outs + degs)
+
+
+def build_features(ds, cache_dir=None, n_ctrl_cells=4000, use_cache=True, augment=False):
     """返回 (F [n_genes, 128], graphs dict)。F 行做 z-score + L2 归一（与 step0e 口径一致）。"""
     os.makedirs(cache_dir, exist_ok=True) if cache_dir else None
     cache = os.path.join(cache_dir, 'feat_v1.npz') if cache_dir else None
+    if augment and cache:
+        cache = os.path.join(cache_dir, 'feat_v1_aug.npz')
     if cache and use_cache and os.path.exists(cache):
         z = np.load(cache, allow_pickle=True)
         if int(z['n_genes']) == ds.n_genes and list(z['names']) == list(ds.ext_gene_names):
@@ -64,6 +82,13 @@ def build_features(ds, cache_dir=None, n_ctrl_cells=4000, use_cache=True):
     Co = _zscore_norm(Co, np.linalg.norm(Co, axis=1) < 1e-12)
 
     F = np.hstack([En, Co]).astype(np.float32)
+    if augment:
+        G = _load_graphs(ds)
+        Sm = _graph_smooth(F, G, ds.n_genes)
+        # 平滑特征同样 z-score + 归一，避免尺度压过原始特征
+        Sz = (Sm - Sm.mean(0, keepdims=True)) / (Sm.std(0, keepdims=True) + 1e-6)
+        Sz = Sz / (np.linalg.norm(Sz, axis=1, keepdims=True) + 1e-9)
+        F = np.hstack([F, Sz]).astype(np.float32)
     if cache:
         np.savez(cache, F=F, names=np.array(ds.ext_gene_names, dtype=object),
                  n_genes=ds.n_genes)

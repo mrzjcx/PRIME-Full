@@ -113,6 +113,8 @@ def main():
     ap.add_argument('--no-graph', action='store_true')
     ap.add_argument('--linear-enc', action='store_true')
     ap.add_argument('--alpha-mode', default='exp_mask', choices=['exp_mask', 'sigmoid'])
+    ap.add_argument('--augment-feats', action='store_true',
+                    help='特征追加 PPI/GO 一阶平滑（A·F）与度数')
     ap.add_argument('--coef-src', default='both', choices=['f', 'h', 'both'],
                     help="f=线性头直接吃原始特征（嵌套 ridge，默认）；h=吃图平滑后的表示")
     ap.add_argument('--split-json', default=None)
@@ -132,7 +134,8 @@ def main():
     bank = np.nan_to_num(delta, nan=0.0).astype(np.float32)
     meas = np.where(valid)[0]
 
-    F, graphs = build_features(ds, cache_dir=os.path.join(ROOT, 'graphs'))
+    F, graphs = build_features(ds, cache_dir=os.path.join(ROOT, 'graphs'),
+                               augment=args.augment_feats)
     M = (build_mask_matrix_corr(ds, k=args.mask_k) if args.mask_source == 'corr'
          else build_mask_matrix_graph(graphs, ds.n_genes, k=args.mask_k))
     Mg = build_mask_matrix_graph(graphs, ds.n_genes, k=args.mask_k)   # 诊断用（需在搬到 GPU 前算）
